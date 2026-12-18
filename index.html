@@ -25,7 +25,7 @@ h1 em,.start-in h1 em{font-style:normal;background:linear-gradient(180deg,#fff3c
 body.is-host{overflow:hidden;height:100vh;cursor:default}
 #sky{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 #title{position:fixed;left:1.4vw;top:2vh;width:min(31vw,600px);padding:1.4vh 1.3vw 1.2vh;border-radius:22px;
-  background:linear-gradient(160deg,rgba(14,26,80,.86),rgba(14,26,80,.6));border:1px solid rgba(160,210,255,.28);
+  background:linear-gradient(160deg,#0e1a50,#12205c);border:1px solid rgba(160,210,255,.28);
   box-shadow:0 10px 40px rgba(0,0,20,.35);font-size:clamp(12px,1.05vw,20px);z-index:3}
 #title h1{font-family:var(--fd);font-weight:400;font-size:clamp(28px,3.1vw,62px);line-height:1.08;margin:.25em 0 .12em;text-shadow:0 3px 18px rgba(80,140,255,.45)}
 .t-motto{color:#cfe2ff;font-size:.92em;margin-bottom:.8em}
@@ -299,6 +299,8 @@ textarea.inp{resize:none;line-height:1.45}
 #p-party .party-in b{font-size:42px}
 #p-party .party-in small{font-size:20px}
 #p-party.show .party-in{animation:pop .6s cubic-bezier(.3,1.7,.5,1)}
+
+.song-card,.song-pill{background:linear-gradient(160deg,#0e1a50,#12205c)!important}
 
 </style>
 </head>
@@ -3805,8 +3807,8 @@ function startHost() {
     DPR = LITE ? 1 : Math.min(window.devicePixelRatio || 1, innerWidth > 2200 ? 1 : 1.5); W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     Scene.layout(W, H, DPR); U = Scene.U;
-    for (const v of V.values()) if (v.f) { v.f.x *= W / oW; v.f.y *= H / oH; if (v.f.rise) { v.f.rise.to.x *= W / oW; v.f.rise.to.y *= H / oH; } }
     measureAvoid();
+    layoutLanes();
   }
   addEventListener('resize', () => { resize(); });
 
@@ -3861,22 +3863,39 @@ function startHost() {
     const h = hash(p.pid);
     v.w = { side: h & 1, lane: ((h >> 3) % 5) - 2, prog: 0.02, born: now(), done: 0, last: 0, moving: 0 };
   }
-  function spotFree() {
-    const zx0 = 80 * U, zx1 = W - 120 * U, zy0 = H * 0.2, zy1 = H * 0.57;
-    let best = null, bd = -1;
-    const fl = []; for (const v of V.values()) if (v.f) fl.push(v.f.rise ? v.f.rise.to : v.f);
-    for (let i = 0; i < 18; i++) {
-      const x = rand(zx0, zx1), y = rand(zy0, zy1);
-      if (avoid.some(r => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1)) continue;
-      let d = 1e9; for (const f of fl) d = Math.min(d, Math.hypot(f.x - x, (f.y - y) * 1.4));
-      if (d > bd) { bd = d; best = { x, y }; }
+  /* ---------- 소원 행렬: 하늘 길을 따라 소원 카드가 끝없이 흘러가요 ---------- */
+  let LANES = [], UNIT = 360;
+  function layoutLanes() {
+    UNIT = 360 * U;
+    const top = H * 0.19 + 12 * U, bot = H * 0.535;
+    const n = clamp(Math.floor((bot - top) / (92 * U)) + 1, 2, 8);
+    const old = LANES;
+    if (old.length && old.length !== n) { let i = 0; for (const v of V.values()) if (v.f && !v.f.dying) { v.f.lane = i % n; v.f.k = i; i++; } }
+    LANES = Array.from({ length: n }, (_, i) => ({ y: top + (bot - top) * i / Math.max(1, n - 1), speed: [24, 31, 27, 34, 22, 29, 25, 32][i], base: old[i] ? old[i].base : rand(0, 2000), depth: 0.9 + 0.1 * i / Math.max(1, n - 1) }));
+    reflow();
+  }
+  function laneList(i) { const out = []; for (const [pid, v] of V) if (v.f && !v.f.dying && v.f.lane === i && players[pid]) out.push([players[pid], v.f]); return out.sort((a, b) => a[1].k - b[1].k); }
+  function laneLen(n) { return Math.max(W + UNIT * 1.6, n * UNIT); }
+  function slotX(lane, k, n) { const L = laneLen(n); return ((lane.base + k * L / Math.max(1, n)) % L + L) % L - UNIT; }
+  function wrapD(d, L) { d %= L; if (d > L / 2) d -= L; if (d < -L / 2) d += L; return d; }
+  /* 줄을 다시 짤 때 소원이 순간이동하지 않도록, 지금 위치와의 차이(off)를 천천히 줄여요 */
+  function reflow() {
+    if (!LANES.length) return;
+    const fl = []; for (const v of V.values()) if (v.f && !v.f.dying) fl.push(v.f);
+    for (const f of fl) if (f.lane == null || f.lane < 0 || f.lane >= LANES.length) {
+      const cnt = LANES.map((_, i) => fl.filter(q => q.lane === i).length);
+      f.lane = cnt.indexOf(Math.min(...cnt)); f.k = 1e9;
     }
-    return best || { x: rand(zx0, zx1), y: rand(zy0, zy1) };
+    LANES.forEach((lane, i) => {
+      const list = laneList(i), n = list.length, L = laneLen(n);
+      list.forEach(([, f], k) => { const nx = slotX(lane, k, n); if (f.px != null && !f.rise) f.off = wrapD(f.px - nx, L); f.k = k; });
+    });
   }
   function makeFloater(p, rising) {
-    const v = vis(p.pid); const to = spotFree();
-    v.f = { x: to.x, y: to.y, vx: 0, vy: 0, a: rand(0, TAU), depth: rand(0.82, 1.12), ph: rand(0, TAU), bub: rand(0, 30), born: now(), hearts: 0, shown: 0, rise: null, alpha: 1 };
-    if (rising) { const P = Scene.G.portal; v.f.rise = { t0: now(), from: { x: P.x, y: P.y + 30 * U }, to }; v.f.x = P.x; v.f.y = P.y; }
+    const v = vis(p.pid), P = Scene.G.portal;
+    v.f = { lane: -1, k: 1e9, off: 0, ph: rand(0, TAU), dy: rand(-4, 4), born: now(), hearts: 0, shown: 0, rise: null, alpha: 1, x: P.x, y: P.y, sz: 64 * U, depth: 1 };
+    reflow();
+    if (rising) v.f.rise = { t0: now(), from: { x: P.x, y: P.y + 30 * U } };
     v.w = null;
   }
   function rebuildVisuals() {
@@ -3995,7 +4014,7 @@ function startHost() {
   function setHidden(pid, h) {
     const p = players[pid]; if (!p) return; p.hid = h; dirty = true;
     const v = V.get(pid);
-    if (h) { if (v) { if (v.f) v.f.dying = now(); v.w = null; } if (spot && spot.pid === pid) hideSpot(); }
+    if (h) { if (v) { if (v.f) { v.f.dying = now(); reflow(); } v.w = null; } if (spot && spot.pid === pid) hideSpot(); }
     else { V.delete(pid); if (p.rel) makeFloater(p, false); else ensureWalker(p); }
     updateHud(); renderList();
   }
@@ -4171,9 +4190,10 @@ function startHost() {
   cv.addEventListener('click', e => {
     let best = null, bd = 1e9;
     for (const [pid, v] of V) {
-      if (!v.f || v.f.dying) continue; const sz = v.f.sz || 60 * U;
-      const d = Math.hypot(e.clientX - (v.f.x + sz * 0.2), e.clientY - (v.f.y - sz * 0.6));
-      if (d < sz * 0.9 && d < bd) { bd = d; best = pid; }
+      if (!v.f || v.f.dying) continue; const b = unitBox(v.f);
+      if (e.clientX < b.x0 || e.clientX > b.x1 || e.clientY < b.y0 || e.clientY > b.y1) continue;
+      const d = Math.hypot(e.clientX - v.f.x, e.clientY - v.f.y);
+      if (d < bd) { bd = d; best = pid; }
     }
     if (best) showSpot(best, true);
   });
@@ -4213,28 +4233,14 @@ function startHost() {
     walkers.sort((a, b) => a.y - b.y);
     for (const k of walkers) drawWalker(k, t);
     // 떠다니는 소원
+    updateFloaters(dt, t);
     const fls = []; for (const [pid, v] of V) if (v.f && players[pid]) fls.push([players[pid], v.f]);
-    const n = fls.length, crowd = clamp(Math.sqrt(22 / Math.max(22, n)), 0.5, 1);
-    updateFloaters(fls, dt, t, crowd);
-    fls.sort((a, b) => a[1].depth - b[1].depth);
-    for (const [p, f] of fls) drawFloater(p, f, t, crowd);
-    const period = Math.max(13, n * 0.9), cands = [];
-    for (const [p, f] of fls) {
-      if (f.rise || f.dying) continue;
-      const age = t - f.born, ph = (t + f.bub) % period;
-      let a = 0, pri = 0;
-      if (age < 9) { a = clamp(Math.min(age - 2.5, 9 - age) * 2, 0, 1); pri = 100 - age; }
-      else if (ph < 5.5) { a = clamp(Math.min(ph, 5.5 - ph) * 2, 0, 1); pri = 50 - ph; }
-      if (spot && spot.pid === p.pid) a = 0;
-      if (a > 0.01) cands.push({ p, f, a, pri });
-    }
-    cands.sort((x, y) => y.pri - x.pri);
-    const placed = [], maxB = clamp(Math.round(W / 320), 4, 8);
-    for (const c of cands) { if (placed.length >= maxB) break; drawBubble(c.p, c.f, c.a, crowd, placed); }
+    fls.sort((a, b) => a[1].lane - b[1].lane);
+    for (const [p, f] of fls) drawFloater(p, f, t);
     // 소개 중인 소원 표시
     if (spot) {
       const v = V.get(spot.pid);
-      if (v && v.f) { const r = (v.f.sz || 60 * U) * (1.05 + 0.08 * Math.sin(t * 5)); g.beginPath(); g.arc(v.f.x + (v.f.sz || 0) * 0.15, v.f.y - (v.f.sz || 0) * 0.55, r, 0, TAU); g.lineWidth = 4 * U; g.strokeStyle = 'rgba(255,214,90,.9)'; g.setLineDash([10 * U, 8 * U]); g.lineDashOffset = -t * 40; g.stroke(); g.setLineDash([]); }
+      if (v && v.f && !v.f.rise) { const b = unitBox(v.f); rr(g, b.x0 - 6 * U, b.y0 - 6 * U, b.x1 - b.x0 + 12 * U, b.y1 - b.y0 + 12 * U, 16 * U); g.lineWidth = 4 * U; g.strokeStyle = `rgba(255,214,90,${0.7 + 0.3 * Math.sin(t * 5)})`; g.setLineDash([10 * U, 8 * U]); g.lineDashOffset = -t * 40; g.stroke(); g.setLineDash([]); }
       if (t - spot.t0 > spot.dur) hideSpot();
     } else if (S.auto && t - lastSpot > 11 && !party) nextSpot();
     // 축하
@@ -4284,79 +4290,78 @@ function startHost() {
     else if (st === 2) { c.fillStyle = '#1f4fc1'; c.font = `${Math.round(r * 1.7)}px ${FONT_D}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y + r * 0.08); }
     else { const L = lanternSprite(Math.round(r * 1.4), 0); c.drawImage(L, x - L.width / 2, y - L.height / 2); }
   }
-  function updateFloaters(fls, dt, t, crowd) {
-    const zx0 = 70 * U, zx1 = W - 110 * U, zy0 = H * 0.19, zy1 = H * (fls.length > 36 ? 0.645 : 0.585);
-    for (let i = 0; i < fls.length; i++) {
-      const [p, f] = fls[i];
-      f.sz = 76 * U * f.depth * crowd;
-      if (f.dying) { f.alpha = 1 - (t - f.dying) / 0.8; if (f.alpha <= 0) { V.delete(p.pid); } continue; }
-      if (f.rise) {
-        const k = clamp((t - f.rise.t0) / 2.6, 0, 1), e = easeOut(k);
-        f.x = lerp(f.rise.from.x, f.rise.to.x, e) + Math.sin(k * Math.PI * 2) * 30 * U * (1 - k);
-        f.y = lerp(f.rise.from.y, f.rise.to.y, e);
-        if (Math.random() < 0.6) parts.push({ k: 'spark', x: f.x + rand(-10, 10) * U, y: f.y + rand(0, 20) * U, vx: rand(-20, 20) * U, vy: rand(20, 60) * U, life: 0, max: rand(0.5, 1), r: rand(1.5, 3.5) * U, col: pick(['#ffd34d', '#fff', '#ff8fb1']) });
-        if (k >= 1) { f.rise = null; f.born = t - 2.4; }
-        continue;
-      }
-      f.a += (Math.sin(t * 0.37 + f.ph) * 0.6 + Math.sin(t * 0.11 + f.ph * 2) * 0.4) * dt * 0.9;
-      let ax = Math.cos(f.a) * 16 * U, ay = Math.sin(f.a) * 9 * U;
-      for (let j = 0; j < fls.length; j++) {
-        if (i === j) continue; const o = fls[j][1]; if (o.rise || o.dying) continue;
-        const dx = f.x - o.x, dy = (f.y - o.y) * 1.25, d2 = dx * dx + dy * dy, R = (f.sz + o.sz) * 1.05;
-        if (d2 < R * R && d2 > 0.01) { const d = Math.sqrt(d2), k = (R - d) / R; ax += dx / d * k * 90 * U; ay += dy / d * k * 70 * U; }
-      }
-      if (f.x < zx0) ax += (zx0 - f.x) * 1.2; if (f.x > zx1) ax -= (f.x - zx1) * 1.2;
-      if (f.y < zy0) ay += (zy0 - f.y) * 1.2; if (f.y > zy1) ay -= (f.y - zy1) * 1.2;
-      for (const r of avoid) {
-        if (f.x > r.x0 && f.x < r.x1 && f.y > r.y0 && f.y < r.y1) {
-          const dl = f.x - r.x0, dr = r.x1 - f.x, db = r.y1 - f.y, m = Math.min(dl, dr, db);
-          if (m === dl) ax -= 60 * U; else if (m === dr) ax += 60 * U; else ay += 60 * U;
-        }
-      }
-      f.vx = lerp(f.vx, ax, clamp(dt * 1.4, 0, 1)); f.vy = lerp(f.vy, ay, clamp(dt * 1.4, 0, 1));
-      const sp = Math.hypot(f.vx, f.vy), mx = 70 * U; if (sp > mx) { f.vx *= mx / sp; f.vy *= mx / sp; }
-      f.x += f.vx * dt; f.y += f.vy * dt;
-    }
+  function updateFloaters(dt, t) {
+    for (const lane of LANES) lane.base += lane.speed * U * dt;
+    let gone = false;
+    LANES.forEach((lane, i) => {
+      const list = laneList(i), n = list.length;
+      list.forEach(([p, f], k) => {
+        f.slow = Math.max(0, (f.slow || 0) - dt);
+        f.off = (f.off || 0) * Math.exp(-dt * (f.slow > 0 ? 0.22 : 0.9));
+        f.depth = lane.depth; f.sz = 64 * U * f.depth;
+        const tx = slotX(lane, k, n) + f.off, ty = lane.y + f.dy * U + Math.sin(t * 1.1 + f.ph) * 5 * U;
+        if (f.rise) {
+          const q = clamp((t - f.rise.t0) / 2.6, 0, 1), e = easeOut(q), gx = clamp(tx, W * 0.15, W * 0.85);
+          f.x = lerp(f.rise.from.x, gx, e) + Math.sin(q * Math.PI * 2) * 30 * U * (1 - q);
+          f.y = lerp(f.rise.from.y, ty, e);
+          if (Math.random() < 0.6) parts.push({ k: 'spark', x: f.x + rand(-10, 10) * U, y: f.y + rand(0, 20) * U, vx: rand(-20, 20) * U, vy: rand(20, 60) * U, life: 0, max: rand(0.5, 1), r: rand(1.5, 3.5) * U, col: pick(['#ffd34d', '#fff', '#ff8fb1']) });
+          if (q >= 1) { f.rise = null; f.off = wrapD(gx - slotX(lane, k, n), laneLen(n)); f.slow = 9; f.cardA = 0; f.born = t - 2.4; }
+        } else { f.x = tx; f.y = ty; f.cardA = Math.min(1, (f.cardA == null ? 1 : f.cardA) + dt * 1.5); }
+        f.px = f.x;
+      });
+    });
+    for (const [pid, v] of V) if (v.f && v.f.dying) { v.f.alpha = 1 - (t - v.f.dying) / 0.8; if (v.f.alpha <= 0) { V.delete(pid); gone = true; } }
+    if (gone) reflow();
   }
-  function drawFloater(p, f, t, crowd) {
-    const sz = f.sz, px = Math.max(12, Math.round(sz / 4) * 4);
-    const bob = Math.sin(t * 1.3 + f.ph) * 7 * U, sway = Math.sin(t * 0.9 + f.ph) * 0.06;
-    const x = f.x, y = f.y + bob;
-    g.save(); g.globalAlpha = clamp(f.alpha, 0, 1) * (0.78 + 0.22 * clamp((f.depth - 0.8) / 0.3, 0, 1));
+  /* 소원 카드 (늘 보여요) */
+  const CARD = new Map();
+  function cardSpr(p, sz) {
+    sz = Math.max(11, Math.round(sz)); const rs = Math.min(2, DPR);
+    const key = p.pid + '|' + p.wish + '|' + p.nick + '|' + sz + '|' + rs; let c = CARD.get(key); if (c) return c;
+    c = document.createElement('canvas'); const t = c.getContext('2d');
+    const maxW = sz * 15.5, hs = Math.round(sz * 0.8);
+    t.font = `${sz}px ${FONT_B}`;
+    const lines = wrapText(t, p.wish || '…', maxW, 2);
+    const cat = CAT_BY[p.cat] || CATS[5];
+    t.font = `${hs}px ${FONT_D}`; const head = `${cat.e} ${p.nick}`, hw = t.measureText(head).width;
+    t.font = `${sz}px ${FONT_B}`;
+    const w = Math.ceil(Math.max(hw, ...lines.map(l => t.measureText(l).width)) + sz * 1.5), lh = sz * 1.22, h = Math.ceil(sz * 0.6 + hs + 4 + lines.length * lh + sz * 0.35), tail = sz * 0.6;
+    c.cw = w + tail + 4; c.ch = h + 6;
+    c.width = Math.ceil(c.cw * rs); c.height = Math.ceil(c.ch * rs);
+    t.scale(rs, rs); t.translate(tail + 1, 2);
+    t.shadowColor = 'rgba(0,0,30,.35)'; t.shadowBlur = 6; t.shadowOffsetY = 2;
+    rr(t, 0, 0, w, h, sz * 0.75); t.fillStyle = 'rgba(255,253,245,.96)'; t.fill(); t.shadowBlur = 0; t.shadowOffsetY = 0;
+    t.lineWidth = 2; t.strokeStyle = '#ffcf5a'; t.stroke();
+    t.beginPath(); t.moveTo(1, h * 0.5 - tail * 0.8); t.lineTo(-tail, h * 0.56); t.lineTo(1, h * 0.5 + tail * 0.5); t.closePath(); t.fillStyle = 'rgba(255,253,245,.96)'; t.fill();
+    t.textAlign = 'left'; t.textBaseline = 'top';
+    t.font = `${hs}px ${FONT_D}`; t.fillStyle = '#d23441'; t.fillText(head, sz * 0.75, sz * 0.45);
+    t.font = `${sz}px ${FONT_B}`; t.fillStyle = '#1b2350';
+    lines.forEach((l, i) => t.fillText(l, sz * 0.75, sz * 0.45 + hs + 5 + i * lh));
+    CARD.set(key, c); return c;
+  }
+  function unitBox(f) { const px = f.sz || 64 * U; return { x0: f.x - px * 0.6, y0: f.y - px * 1.45, x1: f.x + px * 0.72 + 270 * U, y1: f.y + px * 0.35 }; }
+  function drawFloater(p, f, t) {
+    if (f.x < -UNIT || f.x > W + 60 * U) return;
+    const px = Math.max(12, Math.round(f.sz / 4) * 4), x = f.x, y = f.y;
+    g.save(); g.globalAlpha = clamp(f.alpha, 0, 1);
     g.translate(Math.round(x), Math.round(y));
-    // 빛무리
-    if (!LITE) g.drawImage(glowSpr(), sz * 0.55 - sz * 1.1, -sz * 0.7 - sz * 1.1, sz * 2.2, sz * 2.2);
+    if (!LITE) g.drawImage(glowSpr(), px * 0.55 - px * 1.1, -px * 0.7 - px * 1.1, px * 2.2, px * 2.2);
     const cl = cloudSpr(px * 1.05); g.drawImage(cl, -cl.width / 2, -cl.height * 0.42);
     const spr = charSprite(p.ch, px, blinkOn(p.pid, t)); g.drawImage(spr, -spr.cx, -spr.foot + px * 0.06);
-    // 초롱대 + 청사초롱
-    const hx = px * 0.62, hy = -px * 1.02;
+    const hx = px * 0.5, hy = -px * 1.05;
     g.lineCap = 'round'; g.strokeStyle = '#c98a4b'; g.lineWidth = Math.max(2, px * 0.035);
     g.beginPath(); g.moveTo(px * 0.27, -px * 0.17); g.lineTo(hx, hy); g.stroke();
     const Ls = Math.round(px * 0.5 / 2) * 2, L = lanternSprite(Ls);
-    g.translate(hx, hy); g.rotate(Math.sin(t * 1.7 + f.ph) * 0.18 + sway);
+    g.translate(hx, hy); g.rotate(Math.sin(t * 1.7 + f.ph) * 0.18);
     g.strokeStyle = '#3a2a1a'; g.lineWidth = Math.max(1, px * 0.015); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, Ls * 0.1); g.stroke();
     g.drawImage(L, -L.width / 2, Ls * 0.1 + Ls * 0.6 - L.height / 2);
     g.restore();
-    if (!f.rise) {
-      const nt = nameTag(p.nick, Math.max(11, 14 * U * crowd));
-      g.globalAlpha = clamp(f.alpha, 0, 1) * 0.95;
-      g.drawImage(nt, x - nt.width / 2, y + px * 0.2);
+    if (!f.rise && f.cardA > 0) {
+      const c = cardSpr(p, 15 * U);
+      g.globalAlpha = clamp(f.alpha, 0, 1) * f.cardA;
+      g.drawImage(c, Math.round(x + px * 0.72), Math.round(y - px * 0.62 - c.ch / 2), c.cw, c.ch);
       g.globalAlpha = 1;
     }
-  }
-  function drawBubble(p, f, a, crowd, placed) {
-    const sz = Math.max(13, 17 * U * Math.max(0.85, crowd)), px = f.sz;
-    let b = bubble(p, sz, false);
-    let bx = clamp(f.x + px * 0.15 - b.width / 2, 8, W - b.width - 8), by = f.y - px * 1.5 - b.height;
-    const hit = (x, y, w, h) => y < 6 || boxes.some(r => x < r.x1 && x + w > r.x0 && y < r.y1 && y + h > r.y0)
-      || placed.some(r => Math.max(0, Math.min(x + w, r.x1) - Math.max(x, r.x0)) * Math.max(0, Math.min(y + h, r.y1) - Math.max(y, r.y0)) > w * h * 0.12);
-    if (hit(bx, by, b.width, b.height)) {
-      const b2 = bubble(p, sz, true), by2 = f.y + px * 0.55;
-      if (!hit(bx, by2, b2.width, b2.height)) { b = b2; by = by2; }
-      else return;
-    }
-    placed.push({ x0: bx, y0: by, x1: bx + b.width, y1: by + b.height });
-    g.globalAlpha = a; g.drawImage(b, bx, by + (1 - a) * 8 * U); g.globalAlpha = 1;
   }
   function drawParty(t, dt) {
     const k = t - party.t0;
@@ -4386,7 +4391,7 @@ function startHost() {
   $('#start-preview').onclick = () => window.open(joinURL, '_blank');
   if (document.fonts) {
     document.fonts.load(`20px Jua`).then(() => document.fonts.load(`20px "Gowun Dodum"`)).catch(() => { }).finally(() => {
-      setTimeout(() => { TXT.clear(); Scene.layout(W, H, DPR); }, 50);
+      setTimeout(() => { TXT.clear(); CARD.clear(); Scene.layout(W, H, DPR); }, 50);
     });
   }
   Net.init();
