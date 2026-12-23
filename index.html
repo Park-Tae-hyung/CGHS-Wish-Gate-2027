@@ -103,13 +103,13 @@ body.is-host{overflow:hidden;height:100vh;cursor:default}
 body.mouse #spot.show .spot-admin,#spot.manual .spot-admin{display:flex}
 .spot-admin button,#tools button,.panel button,.panel-foot button{border:0;border-radius:99px;padding:8px 14px;background:#eef2ff;color:var(--ink);font-size:14px}
 .spot-admin button[data-a=hide]{background:#ffe3e6;color:#b51f32}
-#party{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:4;opacity:0}
-#party.show{animation:partyIn 7.5s ease forwards}
-@keyframes partyIn{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1.06)}12%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
-.party-in{text-align:center;font-family:var(--fd);text-shadow:0 4px 30px rgba(255,120,80,.8),0 0 2px #000}
-.party-in small{display:block;font-size:clamp(20px,2vw,40px);color:#ffe9b8}
-.party-in{padding:4vh 5vw;border-radius:40px;background:radial-gradient(ellipse,rgba(10,15,60,.62),rgba(10,15,60,0) 72%)}
-.party-in b{display:block;font-weight:400;font-size:clamp(40px,5.2vw,110px);line-height:1.15;color:#fff1c4;text-shadow:0 0 24px rgba(255,150,70,.95),0 5px 0 #b51f32,0 8px 24px rgba(0,0,0,.5)}
+#party{position:fixed;left:0;right:0;top:3.2vh;display:flex;justify-content:center;pointer-events:none;z-index:7;opacity:0}
+#party .party-in{text-align:center;font-family:var(--fd);padding:1.6vh 4vw 2.2vh;border-radius:48px;background:radial-gradient(ellipse at 50% 55%,rgba(70,25,90,.42),rgba(70,25,90,.18) 55%,rgba(70,25,90,0) 74%)}
+#party .party-in>*{display:block;opacity:0;will-change:transform,opacity}
+#party small{font-size:clamp(18px,2.7vh,34px);color:#fff7dc;letter-spacing:.04em;text-shadow:0 2px 0 #b8323c,0 0 16px rgba(255,140,60,.9)}
+#party b{font-weight:400;font-size:clamp(36px,7.6vh,92px);line-height:1.08;color:#fff8e4;text-shadow:0 0 26px rgba(255,170,70,.95),0 5px 0 #c8202f,0 10px 26px rgba(80,10,40,.45)}
+#party .pl2{color:#fff1b8}
+#party em{font-style:normal;margin-top:1.2vh;font-size:clamp(14px,2.2vh,28px);color:#fff;text-shadow:0 2px 0 rgba(120,30,60,.7),0 0 12px rgba(255,140,60,.8)}
 #tools{position:fixed;right:1vw;bottom:1.4vh;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:52vw;opacity:0;transform:translateY(10px);transition:all .35s;z-index:6;pointer-events:none}
 body.mouse #tools{opacity:1;transform:none;pointer-events:auto}
 #tools button{background:rgba(12,22,70,.86);color:#fff;border:1px solid rgba(160,210,255,.35)}
@@ -295,8 +295,15 @@ textarea.inp{resize:none;line-height:1.45}
 .card-panel .row{width:100%}
 .card-panel .note{color:#6a7090}
 .card-panel .btn.ghost,.panel .btn.ghost{background:#eef2ff;color:var(--royal);box-shadow:none}
-#p-party{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,rgba(60,20,80,.8),rgba(5,8,30,.92));overflow:hidden}
-#p-party .party-in b{font-size:42px}
+#p-party{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:linear-gradient(#4b5fc4,#a58ae0 32%,#ff9dbd 58%,#ffc48c 82%,#ffe4a6);overflow:hidden}
+#p-party .p-sun{position:absolute;left:50%;bottom:-40vw;width:46vw;height:46vw;margin-left:-23vw;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:12vw;color:#d32a3b;background:radial-gradient(circle at 38% 34%,#fffef4,#ffe788 48%,#ffab3a);box-shadow:0 0 60px 30px rgba(255,220,140,.7),0 0 160px 80px rgba(255,190,120,.45)}
+#p-party.show .p-sun{animation:psun 3.2s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes psun{to{bottom:8vh}}
+#p-party .party-in{position:relative;z-index:1;margin-bottom:28vh}
+#p-party .party-in{text-align:center;font-family:var(--fd)}
+#p-party .party-in small{display:block;color:#fff7dc;text-shadow:0 2px 0 #b8323c,0 0 14px rgba(255,140,60,.9);margin-bottom:8px}
+#p-party .party-in b{display:block;font-weight:400;line-height:1.15;color:#fff8e4;text-shadow:0 0 20px rgba(255,170,70,.95),0 4px 0 #c8202f,0 8px 20px rgba(80,10,40,.45)}
+#p-party .party-in b{font-size:32px;word-break:keep-all;padding:0 16px}
 #p-party .party-in small{font-size:20px}
 #p-party.show .party-in{animation:pop .6s cubic-bezier(.3,1.7,.5,1)}
 
@@ -331,6 +338,17 @@ textarea.inp{resize:none;line-height:1.45}
 #song-pill-t{max-width:16vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bgm-opt{display:flex;justify-content:center;margin-top:8px;color:#ffe9b8}
 .bgm-opt input{width:20px;height:20px;accent-color:#ffd56a}
+/* 왼쪽 제목 배너·오른쪽 QR: 평소엔 반투명, 마우스를 가까이 가져가면(터치하면) 또렷하게 */
+#title{--hb:.5;opacity:calc(var(--hb) * var(--bf,1));transition:opacity .35s ease}
+#qrbox{--hb:.5;opacity:var(--bf,1);transition:opacity .35s ease}
+#title.peek,#qrbox.peek{--hb:1}
+/* QR 상자는 테두리·바탕·글자만 반투명 — QR 그림은 흰 바탕 위에 두어 폰으로 늘 잘 찍혀요 */
+#qrbox .qr-in{background:rgba(255,253,246,var(--hb));border-color:rgba(255,213,106,var(--hb));box-shadow:0 14px 40px rgba(0,0,30,calc(.45 * var(--hb)));transition:background-color .35s,border-color .35s,box-shadow .35s}
+#qrbox .qr-head,#qrbox .qr-code,#qrbox .qr-url,#qrbox .qr-warn,#qrbox .net{opacity:calc(.3 + .7 * var(--hb));transition:opacity .35s}
+.qr-pad{background:#fff;border-radius:10px;padding:5px;margin:8px auto 6px}
+.qr-pad #qr{margin:0;opacity:calc(.6 + .4 * var(--hb));transition:opacity .35s}
+#songbox{opacity:var(--bf,1)}
+.again{display:block;margin:4px auto 14px;font-size:20px;background:linear-gradient(135deg,#ffd34d,#ff8a4d);color:#3a1a00;border:0;box-shadow:0 6px 20px rgba(255,160,60,.45)}
 
 </style>
 </head>
@@ -352,7 +370,7 @@ textarea.inp{resize:none;line-height:1.45}
   <div id="qrbox" class="qr-big">
     <div class="qr-in">
       <div class="qr-head">📱 폰 카메라로 QR을 찍고<br><b>소원을 빌어요!</b></div>
-      <img id="qr" alt="참여 QR 코드">
+      <div class="qr-pad"><img id="qr" alt="참여 QR 코드"></div>
       <div class="qr-code">방 코드 <b id="code">----</b></div>
       <div class="qr-url" id="qrurl"></div>
       <div class="qr-warn" id="qrwarn"></div>
@@ -386,7 +404,7 @@ textarea.inp{resize:none;line-height:1.45}
       <div class="spot-admin"><button data-a="hide">🙈 이 소원 숨기기</button><button data-a="close">닫기</button></div>
     </div>
   </div>
-  <div id="party"><div class="party-in"><small>🎉 소원 목표 달성! 🎉</small><b>2027 정미년,</b><b>천안여고 모두의 소원이<br>이루어지길!</b></div></div>
+  <div id="party"><div class="party-in"><small class="pl0">☀️ 2027 정미년, 새해가 밝았어요 ☀️</small><b class="pl1">오늘 그대들이 빈 소원은</b><b class="pl2">하나도 빠짐없이 이루어질지니~ ✨</b><em class="pl3">천안여고 소원 <span id="party-n">30</span>개가 하늘에 닿았어요 · 참되고 · 착하고 · 아름답게</em></div></div>
   <div id="tools">
     <button data-a="fs">⛶ 전체화면</button>
     <button data-a="qr">🔳 QR 크기</button>
@@ -398,7 +416,7 @@ textarea.inp{resize:none;line-height:1.45}
     <button data-a="music">🎼 오르골: 끔</button>
     <button data-a="goal" id="t-goalbtn">🎯 목표 30</button>
     <button data-a="list">📋 소원 목록</button>
-    <button data-a="party">🎆 축하!</button>
+    <button data-a="party">🌅 축복의 해돋이</button>
     <button data-a="demo">🧪 시연 학생 +5</button>
     <button data-a="newroom">🔄 새 방</button>
   </div>
@@ -431,7 +449,7 @@ textarea.inp{resize:none;line-height:1.45}
         <b>🎵 Suno로 만든 2027 정미년 새해 노래 5곡</b><br>「소원의 문을 열어」 「힘껏 뛰어, 2027」 「너의 별이 될게」 「새해 첫 페이지」 「등불 띄워라」
         <label class="start-opt bgm-opt"><input type="checkbox" id="start-bgm" checked> 시작하면 새해 노래 자동 재생 · 무작위로 끝없이 이어져요</label>
       </div>
-      <small class="start-keys">단축키 · F 전체화면 · Q QR 크기 · S 다음 소원 소개 · C 축하 · N 다른 노래 · B 노래 켜기/끄기 · M 오르골 · 마우스를 움직이면 관리 메뉴가 보여요</small>
+      <small class="start-keys">단축키 · F 전체화면 · Q QR 크기 · S 다음 소원 소개 · C 축복의 해돋이 · N 다른 노래 · B 노래 켜기/끄기 · M 오르골 · 마우스를 움직이면 관리 메뉴가 보여요 · 제목·QR은 마우스를 가까이 가져가면 또렷해져요</small>
     </div>
   </div>
 </div>
@@ -494,8 +512,9 @@ textarea.inp{resize:none;line-height:1.45}
 
   <section id="p-done" hidden>
     <div class="done-sky"><div class="done-float"><img id="done-lamp" class="lamp-sway" alt=""><img id="done-char" alt=""></div></div>
-    <h2 class="done-h">소원이 하늘에 닿았어요!</h2>
-    <p class="done-sub">큰 화면에서 청사초롱을 든 내 캐릭터를 찾아보세요&nbsp;👀</p>
+    <h2 class="done-h" id="done-h">소원이 하늘에 닿았어요!</h2>
+    <p class="done-sub" id="done-sub">큰 화면에서 청사초롱을 든 내 캐릭터를 찾아보세요&nbsp;👀</p>
+    <button id="btn-again" class="btn again" hidden>🌟 새 소원 빌기</button>
     <div class="wishcard"><small id="done-cat"></small><p id="done-wish"></p><b id="done-nick"></b></div>
     <p id="done-count" class="done-count" hidden>지금까지 <b class="p-count">0</b>개의 소원이 하늘에 닿았어요</p>
     <p id="relsync" class="relsync"></p>
@@ -507,7 +526,7 @@ textarea.inp{resize:none;line-height:1.45}
     <div class="panel card-panel"><img id="card-img" alt="소원 카드"><p class="note">이미지를 길게 누르거나 아래 버튼으로 저장하세요.</p>
       <div class="row"><a id="card-dl" class="btn" href="#" download>⬇ 저장하기</a><button id="card-close" class="btn ghost">닫기</button></div></div>
   </div>
-  <div id="p-party" hidden><div class="party-in"><small>🎉 소원 목표 달성! 🎉</small><b>2027 정미년,<br>모두의 소원이<br>이루어지길!</b></div></div>
+  <div id="p-party" hidden><div class="p-sun">2027</div><div class="party-in"><small>☀️ 2027 정미년, 새해가 밝았어요 ☀️</small><b id="pp-b">여러분의<br>모든 소원이<br>모두 이루어질지니~ ✨</b></div></div>
 </div>
 
 <div id="fatal" hidden></div>
@@ -3014,6 +3033,11 @@ const Snd = (() => {
       setTimeout(() => api.chime(), 1100);
     },
     boom() { noise(0.6, 0.18, 120, 600); },
+    dawn() {
+      // 해돋이: 천천히 밝아지는 큰 화음 + 반짝이는 종소리
+      [261.63, 329.63, 392, 523.25, 659.25].forEach((f, i) => { tone(f, 7.5, 'sine', 0.05, i * 0.12, 2.2); tone(f * 2, 6, 'triangle', 0.012, 0.4 + i * 0.12, 2.6); });
+      [0, 2, 4, 5, 7, 5, 7].forEach((k, i) => bell(PENTA[k] * (i > 4 ? 2 : 1), 0.07, 2.4 + i * 0.32));
+    },
     music(on) {
       musicOn = on; const a = ctx();
       if (!a) return;
@@ -3085,6 +3109,19 @@ function isBad(s) {
   return BAD.some(w => t.includes(w.replace(/\s/g, '')));
 }
 function cleanText(s, n) { return String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
+/* 축복의 해돋이 때 무작위로 나오는 축복의 말 (두 줄) */
+const BLESSINGS = [
+  ['오늘 그대들이 빈 소원은', '하나도 빠짐없이 이루어질지니~'],
+  ['수리수리 마수리~', '우리들의 모든 소원이 이루어지리!'],
+  ['별빛 한 스푼, 달빛 두 스푼~', '그대들의 소원이 현실이 될지니!'],
+  ['마음속에 살며시 숨겨 둔 소원까지', '모두 이루어질지어다~'],
+  ['우주의 모든 행운이', '그대들에게 쏟아질지니~'],
+  ['간절히 바라면 이루어지고,', '상상하면 현실이 될지니~'],
+  ['오늘의 소원이', '내일의 기적이 되어 돌아올지니~'],
+  ['예쁜 마음으로 빌었던 소원마다', '행복이 깃들지어다~'],
+  ['아브라카다브라~', '그대들의 앞날에 꽃길만 펼쳐질지니!'],
+  ['천안여고의 모든 소녀들이여~', '그대들이 꿈꾸는 모든 것이 이루어질지어다!']
+];
 const FONT_D = '"Jua","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 const FONT_B = '"Gowun Dodum","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 function topic(room, k) { return APP + '-' + room + '-' + k; }
@@ -3814,7 +3851,7 @@ function startHost() {
   const S = {
     room: (cfg.room && /^[A-Z0-9]{4,6}$/.test(cfg.room)) ? cfg.room : newRoomCode(),
     goal: clamp(cfg.goal | 0 || 30, 1, 999), auto: cfg.auto !== false, sound: cfg.sound !== false,
-    music: !!cfg.music, qr: cfg.qr || 'big', celebrated: cfg.celebrated | 0,
+    music: !!cfg.music, qr: cfg.qr || 'big', round: Math.max(1, cfg.round | 0), lastPhrase: cfg.lastPhrase == null ? -1 : cfg.lastPhrase | 0,
     bgm: cfg.bgm !== false, vol: typeof cfg.vol === 'number' ? clamp(cfg.vol, 0, 1) : 0.8
   };
   const saveCfg = () => Store.set('cgw_host', S);
@@ -3832,6 +3869,7 @@ function startHost() {
   const V = new Map();                 // pid -> {w, f}
   const parts = [];
   let flash = 0, party = null, spot = null, lastSpot = 0, lastInput = 0;
+  let glowOn = false, blessPending = false, LV = { a: 0, p: 0, s: 0 }, DIM = null;   // 축복의 해돋이: 아침빛 유지 여부, 하늘 물듦/해 높이/햇빛 세기
   const avoid = [], boxes = [];
   function measureAvoid() {
     avoid.length = 0; boxes.length = 0;
@@ -3914,14 +3952,14 @@ function startHost() {
     LANES = Array.from({ length: n }, (_, i) => ({ y: top + (bot - top) * i / Math.max(1, n - 1), speed: [24, 31, 27, 34, 22, 29, 25, 32][i], base: old[i] ? old[i].base : rand(0, 2000), depth: 0.9 + 0.1 * i / Math.max(1, n - 1) }));
     reflow();
   }
-  function laneList(i) { const out = []; for (const [pid, v] of V) if (v.f && !v.f.dying && v.f.lane === i && players[pid]) out.push([players[pid], v.f]); return out.sort((a, b) => a[1].k - b[1].k); }
+  function laneList(i) { const out = []; for (const [pid, v] of V) if (v.f && !v.f.dying && !(v.f.asc && v.f.asc.go) && v.f.lane === i && players[pid]) out.push([players[pid], v.f]); return out.sort((a, b) => a[1].k - b[1].k); }
   function laneLen(n) { return Math.max(W + UNIT * 1.6, n * UNIT); }
   function slotX(lane, k, n) { const L = laneLen(n); return ((lane.base + k * L / Math.max(1, n)) % L + L) % L - UNIT; }
   function wrapD(d, L) { d %= L; if (d > L / 2) d -= L; if (d < -L / 2) d += L; return d; }
   /* 줄을 다시 짤 때 소원이 순간이동하지 않도록, 지금 위치와의 차이(off)를 천천히 줄여요 */
   function reflow() {
     if (!LANES.length) return;
-    const fl = []; for (const v of V.values()) if (v.f && !v.f.dying) fl.push(v.f);
+    const fl = []; for (const v of V.values()) if (v.f && !v.f.dying && !(v.f.asc && v.f.asc.go)) fl.push(v.f);
     for (const f of fl) if (f.lane == null || f.lane < 0 || f.lane >= LANES.length) {
       const cnt = LANES.map((_, i) => fl.filter(q => q.lane === i).length);
       f.lane = cnt.indexOf(Math.min(...cnt)); f.k = 1e9;
@@ -3939,7 +3977,7 @@ function startHost() {
     v.w = null;
   }
   function rebuildVisuals() {
-    for (const p of Object.values(players)) { if (p.hid) continue; if (p.rel) makeFloater(p, false); else ensureWalker(p); }
+    for (const p of Object.values(players)) { if (p.hid || p.ful) continue; if (p.rel) makeFloater(p, false); else ensureWalker(p); }
   }
 
   /* ---------- 네트워크 ---------- */
@@ -3947,11 +3985,11 @@ function startHost() {
   const lastAck = {};
   function ack(pid, k) {
     const key = pid + k, t = Date.now(); if (lastAck[key] && t - lastAck[key] < 1200) return; lastAck[key] = t;
-    Net.send(topic(S.room, 'p-' + pid), { t: 'ack', k, n: relCount() });
+    Net.send(topic(S.room, 'p-' + pid), { t: 'ack', k, n: relCount(), ful: players[pid] && players[pid].ful ? 1 : 0 });
   }
   let countTimer = null;
   function pushCount() { if (countTimer) return; countTimer = setTimeout(() => { countTimer = null; Net.send(ALL, { t: 'count', n: relCount() }); }, 3000); }
-  function relCount() { let n = 0; for (const p of Object.values(players)) if (p.rel && !p.hid) n++; return n; }
+  function relCount() { let n = 0; for (const p of Object.values(players)) if (p.rel && !p.hid && !p.ful) n++; return n; }
   const heartGate = {};
   function onUp(m) {
     if (!m || typeof m !== 'object') return;
@@ -3984,7 +4022,7 @@ function startHost() {
     logEvent(`🏮 ${p.nick}의 소원이 하늘로!`);
     pushCount();
     const n = relCount();
-    if (n >= S.goal && S.celebrated < S.goal) { S.celebrated = S.goal; saveCfg(); setTimeout(celebrate, 2600); }
+    if (n >= S.goal && !party && !blessPending) { blessPending = true; setTimeout(celebrate, 2600); }
   }
   function heart(pid) {
     const v = V.get(pid); let x, y;
@@ -3994,17 +4032,29 @@ function startHost() {
   function burst(x, y, n, cols, sp = 220) {
     for (let i = 0; i < n; i++) { const a = rand(0, TAU), s = rand(0.3, 1) * sp * U; parts.push({ k: 'spark', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: rand(0.6, 1.3), r: rand(2, 4.5) * U, col: pick(cols) }); }
   }
-  function firework(x, y) {
-    const cols = pick([['#ff4d5e', '#ffd34d', '#fff'], ['#8fd0ff', '#ffffff', '#1f4fc1'], ['#ffd34d', '#ff8fb1', '#fff'], ['#b48cff', '#8fd0ff', '#fff']]);
+  function firework(x, y, pal) {
+    const cols = pal || pick([['#ff4d5e', '#ffd34d', '#fff'], ['#8fd0ff', '#ffffff', '#1f4fc1'], ['#ffd34d', '#ff8fb1', '#fff'], ['#b48cff', '#8fd0ff', '#fff']]);
     for (let i = 0; i < 70; i++) { const a = i / 70 * TAU + rand(-0.05, 0.05), s = rand(160, 320) * U; parts.push({ k: 'fw', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: rand(1.3, 2.1), r: rand(2, 3.6) * U, col: pick(cols) }); }
     Snd.boom();
   }
+  // 🌅 축복의 해돋이: 소원이 목표만큼 모이면 학교 뒤에서 2027년의 해가 떠오르고, 햇빛이 모든 소원을 축복해요
   function celebrate() {
-    party = { t0: now(), next: 0 };
-    Snd.fanfare(); duck(7);
-    const el = $('#party'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 7500);
-    Net.send(ALL, { t: 'celebrate', n: relCount() });
+    const base = glowOn && !blessPending ? 1 : 0;   // 이미 아침빛이면 그 상태에서, 아니면 밤하늘에서 시작
+    blessPending = false;
+    party = { t0: now(), next: 0, dust: 0, hit: new Set(), bellT: 0, bellN: 0, ev: {}, base };
+    if (spot) hideSpot();
+    duck(23);
+    $('#party-n').textContent = relCount();
+    // 축복의 말: 10가지 중 무작위 (바로 앞과 같은 말은 피해요)
+    let i = randi(0, BLESSINGS.length - 1);
+    if (BLESSINGS.length > 1 && i === S.lastPhrase) i = (i + 1 + randi(0, BLESSINGS.length - 2)) % BLESSINGS.length;
+    S.lastPhrase = i; saveCfg(); party.phrase = i;
+    const [l1, l2] = BLESSINGS[i], L = Math.max(l1.length, l2.length + 2);
+    const fs = Math.min(innerHeight * 0.076, innerWidth * 0.9 / (L * 0.98));
+    $('#party .pl1').textContent = l1; $('#party .pl2').textContent = l2 + ' ✨';
+    $('#party .pl1').style.fontSize = $('#party .pl2').style.fontSize = Math.round(fs) + 'px';
+    Net.send(ALL, { t: 'celebrate', n: relCount(), i });
+    updateHud();
   }
 
   /* ---------- HUD ---------- */
@@ -4014,7 +4064,7 @@ function startHost() {
     $('#events').innerHTML = evs.map((e, i) => `<li style="opacity:${1 - i * 0.28}">${esc(e)}</li>`).join('');
   }
   function updateHud() {
-    const all = Object.values(players).filter(p => !p.hid), rel = all.filter(p => p.rel).length, walking = all.length - rel;
+    const all = Object.values(players).filter(p => !p.hid && !p.ful), rel = all.filter(p => p.rel).length, walking = all.length - rel;
     $('#g-num').textContent = `${rel} / ${S.goal}`;
     const k = clamp(rel / S.goal, 0, 1); $('#g-fill').style.width = (k * 100) + '%'; $('#g-sheep').style.left = `calc(${k * 100}% - 22px)`;
     $('#stats').textContent = `👥 참여 ${all.length}명 · 🚶 미션 중 ${walking}명` + (rel >= S.goal ? ' · 🎉 목표 달성!' : '');
@@ -4028,7 +4078,8 @@ function startHost() {
   function nextToast() {
     const p = toastQ.shift(); if (!p) { toasting = false; return; }
     toasting = true; const el = $('#toast');
-    el.innerHTML = `<img src="${charURL(p.ch, 90)}" alt=""><div><small>소원의 문을 지나</small><b>${esc(p.nick)}의 소원이 하늘로! 🏮</b></div>`;
+    el.innerHTML = p.note ? `<img src="${charURL('jeongmi', 90)}" alt=""><div><small>${esc(p.small)}</small><b>${esc(p.note)}</b></div>`
+      : `<img src="${charURL(p.ch, 90)}" alt=""><div><small>소원의 문을 지나</small><b>${esc(p.nick)}의 소원이 하늘로! 🏮</b></div>`;
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     setTimeout(() => { el.classList.remove('show'); setTimeout(nextToast, 450); }, 2600);
   }
@@ -4055,7 +4106,7 @@ function startHost() {
     const p = players[pid]; if (!p) return; p.hid = h; dirty = true;
     const v = V.get(pid);
     if (h) { if (v) { if (v.f) { v.f.dying = now(); reflow(); } v.w = null; } if (spot && spot.pid === pid) hideSpot(); }
-    else { V.delete(pid); if (p.rel) makeFloater(p, false); else ensureWalker(p); }
+    else { V.delete(pid); if (p.ful) { } else if (p.rel) makeFloater(p, false); else ensureWalker(p); }
     updateHud(); renderList();
   }
 
@@ -4218,11 +4269,17 @@ function startHost() {
       case 'song': { const open = !$('#songbox').classList.contains('open'); songPinned = open; songOpen(open); break; }
       case 'goal': openGoal(); break;
       case 'list': $('#list').hidden = false; renderList(); break;
-      case 'party': celebrate(); break;
+      case 'party': {
+        if (party || blessPending) break;
+        const n = relCount();
+        if (!n) { toast({ note: '하늘에 닿은 소원이 아직 없어요', small: '소원이 모이면 축복의 해돋이를 할 수 있어요' }); break; }
+        if (n < S.goal && !confirm(`지금 하늘에 있는 소원 ${n}개로 축복의 해돋이를 할까요?\n소원이 모두 이루어지면 0개부터 다시 모아요.`)) break;
+        celebrate(); break;
+      }
       case 'demo': addDemo(5); break;
       case 'newroom':
         if (confirm('새 방을 만들까요?\n지금 방의 소원은 모두 지워지고 새 QR이 만들어져요.')) {
-          Store.del(DATA_KEY); Store.set('cgw_host', Object.assign({}, S, { room: newRoomCode(), celebrated: 0 })); location.reload();
+          Store.del(DATA_KEY); Store.set('cgw_host', Object.assign({}, S, { room: newRoomCode(), round: 1 })); location.reload();
         }
         break;
     }
@@ -4244,20 +4301,34 @@ function startHost() {
   });
   const wake = () => { lastInput = now(); document.body.classList.add('mouse'); };
   addEventListener('mousemove', wake); addEventListener('pointerdown', wake);
+  // 왼쪽 제목 배너·오른쪽 QR: 평소엔 반투명, 마우스를 가까이 가져가면 또렷하게 (전자칠판은 한 번 누르면 6초 동안)
+  const PEEK = ['#title', '#qrbox'], peekT = {};
+  function peekAt(x, y, hold) {
+    for (const q of PEEK) {
+      const e = $(q), r = e.getBoundingClientRect(), m = 28;
+      const near = x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m;
+      clearTimeout(peekT[q]);
+      if (near) { e.classList.add('peek'); if (hold) peekT[q] = setTimeout(() => e.classList.remove('peek'), 6000); }
+      else e.classList.remove('peek');
+    }
+  }
+  addEventListener('mousemove', e => peekAt(e.clientX, e.clientY, false));
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') peekAt(e.clientX, e.clientY, true); });
+  document.documentElement.addEventListener('mouseleave', () => PEEK.forEach(q => $(q).classList.remove('peek')));
   setInterval(() => { if (now() - lastInput > 5) document.body.classList.remove('mouse'); }, 1000);
   function openGoal() { $('#goal-in').value = S.goal; $('#goalbox').hidden = false; $('#goal-in').focus(); }
-  $('#goal-save').onclick = () => { const v = clamp(parseInt($('#goal-in').value, 10) || 30, 1, 999); S.goal = v; if (S.celebrated > v) S.celebrated = 0; if (relCount() < v) S.celebrated = 0; saveCfg(); updateHud(); $('#goalbox').hidden = true; };
+  $('#goal-save').onclick = () => { const v = clamp(parseInt($('#goal-in').value, 10) || 30, 1, 999); S.goal = v; saveCfg(); updateHud(); $('#goalbox').hidden = true; if (relCount() >= v && !party && !blessPending) { blessPending = true; setTimeout(celebrate, 1500); } };
   $('#goal-cancel').onclick = () => { $('#goalbox').hidden = true; };
   $('#goal-in').addEventListener('keydown', e => { if (e.key === 'Enter') $('#goal-save').click(); });
   function renderList() {
     if ($('#list').hidden) return;
     const arr = Object.values(players).sort((a, b) => (b.t0 || 0) - (a.t0 || 0));
-    $('#list-sum').textContent = `전체 ${arr.length}명 · 하늘에 닿은 소원 ${relCount()}개 · 숨김 ${arr.filter(p => p.hid).length}개`;
+    $('#list-sum').textContent = `전체 ${arr.length}명 · 하늘에 닿은 소원 ${relCount()}개 · 이루어진 소원 ${arr.filter(p => p.ful).length}개 · 숨김 ${arr.filter(p => p.hid).length}개`;
     $('#list-body').innerHTML = arr.map(p => {
       const c = CHAR_BY[p.ch] || CHARS[0], cat = CAT_BY[p.cat] || CATS[5];
-      const stt = p.rel ? '🏮 하늘에' : `${MISSIONS[clamp(p.stage, 0, 3)].e} 미션 ${p.stage + 1}/4`;
+      const stt = p.ful ? `✨ 이루어짐 (${p.ful}회)` : p.rel ? '🏮 하늘에' : `${MISSIONS[clamp(p.stage, 0, 3)].e} 미션 ${p.stage + 1}/4`;
       return `<tr class="${p.hid ? 'hid' : ''}"><td><img src="${charURL(p.ch, 48)}" alt=""></td><td><b>${esc(p.nick)}</b>${p.demo ? ' <em>시연</em>' : ''}<br><small>${esc(c.name)}</small></td><td>${cat.e} ${esc(p.wish)}</td><td>${stt}</td>
-        <td><button data-pid="${p.pid}" data-x="${p.hid ? 'show' : 'hide'}">${p.hid ? '보이기' : '숨기기'}</button><button data-pid="${p.pid}" data-x="spot" ${p.rel && !p.hid ? '' : 'disabled'}>소개</button></td></tr>`;
+        <td><button data-pid="${p.pid}" data-x="${p.hid ? 'show' : 'hide'}">${p.hid ? '보이기' : '숨기기'}</button><button data-pid="${p.pid}" data-x="spot" ${p.rel && !p.hid && !p.ful ? '' : 'disabled'}>소개</button></td></tr>`;
     }).join('') || '<tr><td colspan="5" class="empty">아직 참여한 학생이 없어요. QR을 띄워 주세요!</td></tr>';
   }
   $('#list').addEventListener('click', e => {
@@ -4322,7 +4393,9 @@ function startHost() {
     }
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     Scene.drawSky(g, t);
+    LV = dawnLv(t); drawDawnBack(t, LV);
     Scene.drawFront(g, t, flash); flash = Math.max(0, flash - dt * 1.6);
+    drawDawnFront(LV);
     const G = Scene.G;
     // 걷는 친구들
     const walkers = [];
@@ -4347,6 +4420,7 @@ function startHost() {
     for (const k of walkers) drawWalker(k, t);
     // 떠다니는 소원
     updateFloaters(dt, t);
+    DIM = blessDim(t);
     const fls = []; for (const [pid, v] of V) if (v.f && players[pid]) fls.push([players[pid], v.f]);
     fls.sort((a, b) => a[1].lane - b[1].lane);
     for (const [p, f] of fls) drawFloater(p, f, t);
@@ -4357,7 +4431,7 @@ function startHost() {
       if (t - spot.t0 > spot.dur) hideSpot();
     } else if (S.auto && t - lastSpot > 11 && !party) nextSpot();
     // 축하
-    if (party) drawParty(t, dt);
+    drawBless(t, dt);
     // 입자
     for (let i = parts.length - 1; i >= 0; i--) {
       const q = parts[i]; q.life += dt; if (q.life >= q.max) { parts.splice(i, 1); continue; }
@@ -4366,7 +4440,9 @@ function startHost() {
       if (q.k === 'fw') { q.vy += 120 * U * dt; q.vx *= 0.985; q.vy *= 0.985; }
       else if (q.k === 'spark') { q.vx *= 0.95; q.vy = q.vy * 0.95 + 30 * U * dt; }
       else if (q.k === 'heart') { q.vx += Math.sin(q.life * 4) * 10 * U * dt; }
+      else if (q.k === 'gold') { q.vx += Math.sin(q.life * 2 + q.ph) * 10 * U * dt; }
       g.globalAlpha = 1 - k;
+      if (q.k === 'gold') { g.globalAlpha = clamp(Math.min(1, q.life * 2) * (1 - k) * (0.55 + 0.45 * Math.sin(q.life * 7 + q.ph)), 0, 1); if (q.r > 2.6 * U) starShape(g, q.x, q.y, q.r * 2.2, q.col, 0.32, 4, q.ph); else { g.fillStyle = q.col; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.fill(); } continue; }
       if (q.k === 'heart') { const r = q.r * (0.6 + 0.4 * Math.min(1, q.life * 4)); drawHeart(g, q.x, q.y, r * 1.18, 'rgba(255,255,255,.9)'); drawHeart(g, q.x, q.y, r, q.col); }
       else { g.fillStyle = q.col; g.beginPath(); g.arc(q.x, q.y, q.r * (1 - k * 0.5), 0, TAU); g.fill(); }
     }
@@ -4424,6 +4500,21 @@ function startHost() {
       });
     });
     for (const [pid, v] of V) if (v.f && v.f.dying) { v.f.alpha = 1 - (t - v.f.dying) / 0.8; if (v.f.alpha <= 0) { V.delete(pid); gone = true; } }
+    // 이루어지는 소원: 해님에게 날아가요
+    for (const [pid, v] of V) {
+      const f = v.f, A = f && f.asc; if (!A || t < A.t0 || f.rise) continue;
+      if (!A.go) { A.go = true; A.t0 = t; A.x0 = f.x; A.y0 = f.y; gone = true; }
+      const q = clamp((t - A.t0) / A.dur, 0, 1), e = q * q, sg = sunGeom(LV.p);
+      f.x = lerp(A.x0, sg.x, e) + Math.sin(q * Math.PI) * A.sw * U; f.y = lerp(A.y0, sg.y, e) - Math.sin(q * Math.PI) * 70 * U;
+      f.sz = 64 * U * (f.depth || 1) * (1 - 0.72 * e); f.alpha = 1 - clamp((q - 0.72) / 0.28, 0, 1); f.cardA = Math.max(0, 1 - q * 2.6);
+      if (Math.random() < 0.7) parts.push({ k: 'spark', x: f.x + rand(-8, 8) * U, y: f.y + rand(-6, 14) * U, vx: rand(-20, 20) * U, vy: rand(10, 50) * U, life: 0, max: rand(0.5, 1), r: rand(1.5, 3.5) * U, col: pick(GOLD) });
+      if (q >= 1) {
+        burst(sg.x, sg.y, 16, GOLD, 200);
+        if (party && t - party.bellT > 0.09) { party.bellT = t; Snd.tap(party.bellN++); }
+        const p = players[pid]; if (p && !p.ful) p.ful = A.round;
+        V.delete(pid); dirty = true;
+      }
+    }
     if (gone) reflow();
   }
   /* 소원 카드 (늘 보여요) */
@@ -4456,7 +4547,8 @@ function startHost() {
   function drawFloater(p, f, t) {
     if (f.x < -UNIT || f.x > W + 60 * U) return;
     const px = Math.max(12, Math.round(f.sz / 4) * 4), x = f.x, y = f.y;
-    g.save(); g.globalAlpha = clamp(f.alpha, 0, 1);
+    const dm = DIM ? dimOf(f) : 1;
+    g.save(); g.globalAlpha = clamp(f.alpha, 0, 1) * dm;
     g.translate(Math.round(x), Math.round(y));
     if (!LITE) g.drawImage(glowSpr(), px * 0.55 - px * 1.1, -px * 0.7 - px * 1.1, px * 2.2, px * 2.2);
     const cl = cloudSpr(px * 1.05); g.drawImage(cl, -cl.width / 2, -cl.height * 0.42);
@@ -4471,21 +4563,186 @@ function startHost() {
     g.restore();
     if (!f.rise && f.cardA > 0) {
       const c = cardSpr(p, 15 * U);
-      g.globalAlpha = clamp(f.alpha, 0, 1) * f.cardA;
-      g.drawImage(c, Math.round(x + px * 0.72), Math.round(y - px * 0.62 - c.ch / 2), c.cw, c.ch);
+      g.globalAlpha = clamp(f.alpha, 0, 1) * f.cardA * dm;
+      const cx = Math.round(x + px * 0.72), cy = Math.round(y - px * 0.62 - c.ch / 2);
+      g.drawImage(c, cx, cy, c.cw, c.ch);
+      // 햇빛의 축복을 받은 소원: 금빛 별 배지 (+ 축복 순간의 금빛 고리)
+      if ((glowOn && !party) || f.blessT) {
+        const bk = f.blessT ? clamp((t - f.blessT) / 0.5, 0, 1) : 1, r = 11 * U * easeBack(bk);
+        if (r > 0.5) { starShape(g, cx + 4 * U, cy + 4 * U, r * 1.25, '#fff6d0', 0.45, 5); starShape(g, cx + 4 * U, cy + 4 * U, r, '#ffc21f', 0.45, 5); }
+      }
       g.globalAlpha = 1;
+      if (f.blessT && t - f.blessT < 1.4) {
+        const q = (t - f.blessT) / 1.4, b = unitBox(f), e = 8 * U + q * 26 * U;
+        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q) * clamp(f.alpha, 0, 1);
+        rr(g, b.x0 - e, b.y0 - e, b.x1 - b.x0 + e * 2, b.y1 - b.y0 + e * 2, 18 * U + e); g.lineWidth = (6 - q * 4) * U; g.strokeStyle = '#ffd34d'; g.stroke();
+        g.restore();
+      }
     }
   }
-  function drawParty(t, dt) {
+  /* ---------- 🌅 축복의 해돋이 ---------- */
+  const GOLD = ['#fff3b0', '#ffd34d', '#ffffff', '#ffe28a', '#ffb84d'];
+  const BLESS_LEN = 27;
+  function sunGeom(p) {
+    const G = Scene.G, R = 124 * U;
+    return { x: G.gx, y: lerp(G.bTop + R + 14 * U, H * 0.368, p), R };
+  }
+  // a: 하늘이 새벽빛으로 물든 정도 · p: 해가 떠오른 높이 · s: 햇빛 세기 (모두 0~1)
+  function dawnLv(t) {
+    const a0 = 0, p0 = 0, s0 = 0;
+    if (!party) return { a: a0, p: p0, s: s0 };
+    const k = t - party.t0, out = easeInOut(clamp((k - 21.5) / 5, 0, 1)), b = party.base;
+    const a1 = Math.max(0.55 * b, easeInOut(clamp(k / 6.5, 0, 1)));
+    const p1 = Math.max(b, easeOut(clamp((k - 1.2) / 7.8, 0, 1)));
+    const s1 = Math.max(0.72 * b, clamp((k - 0.8) / 4, 0, 1));
+    return { a: lerp(a1, a0, out), p: lerp(p1, p0, out), s: lerp(s1, s0, out) };
+  }
+  function drawDawnBack(t, L) {
+    if (L.a < 0.004 && L.s < 0.004) return;
+    const G = Scene.G, sg = sunGeom(L.p);
+    g.save();
+    if (L.a >= 0.004) {
+      g.globalAlpha = L.a;
+      const gr = g.createLinearGradient(0, 0, 0, G.bTop + 40 * U);
+      gr.addColorStop(0, '#4b5fc4'); gr.addColorStop(0.3, '#9f86dd'); gr.addColorStop(0.56, '#ff9dbd'); gr.addColorStop(0.8, '#ffc48c'); gr.addColorStop(1, '#ffe4a6');
+      g.fillStyle = gr; g.fillRect(0, 0, W, G.bTop + 40 * U);
+    }
+    if (L.s >= 0.004) {
+      g.globalAlpha = 1; g.globalCompositeOperation = 'lighter';
+      // 햇살 줄기
+      const len = Math.hypot(W, H), n = LITE ? 10 : 18;
+      const rg = g.createRadialGradient(sg.x, sg.y, sg.R * 0.8, sg.x, sg.y, len * 0.6);
+      rg.addColorStop(0, `rgba(255,236,170,${0.2 * L.s})`); rg.addColorStop(1, 'rgba(255,236,170,0)');
+      g.fillStyle = rg;
+      for (let i = 0; i < n; i++) {
+        const a0 = i / n * TAU + t * 0.035, w = 0.05 + 0.022 * Math.sin(t * 0.6 + i * 1.7);
+        g.beginPath(); g.moveTo(sg.x, sg.y); g.arc(sg.x, sg.y, len, a0 - w, a0 + w); g.closePath(); g.fill();
+      }
+      // 큰 빛무리
+      const hg = g.createRadialGradient(sg.x, sg.y, sg.R * 0.6, sg.x, sg.y, sg.R * 5.2);
+      hg.addColorStop(0, `rgba(255,242,195,${0.8 * L.s})`); hg.addColorStop(0.32, `rgba(255,205,125,${0.34 * L.s})`); hg.addColorStop(1, 'rgba(255,170,110,0)');
+      g.fillStyle = hg; g.fillRect(sg.x - sg.R * 5.2, sg.y - sg.R * 5.2, sg.R * 10.4, sg.R * 10.4);
+      g.globalCompositeOperation = 'source-over';
+      // 2027년의 해
+      g.globalAlpha = clamp(L.s * 1.8, 0, 1);
+      const R = sg.R * (1 + 0.012 * Math.sin(t * 2.2));
+      const dg = g.createRadialGradient(sg.x - R * 0.28, sg.y - R * 0.32, R * 0.08, sg.x, sg.y, R);
+      dg.addColorStop(0, '#fffef4'); dg.addColorStop(0.48, '#ffe788'); dg.addColorStop(1, '#ffab3a');
+      g.fillStyle = dg; g.beginPath(); g.arc(sg.x, sg.y, R, 0, TAU); g.fill();
+      g.lineWidth = 3 * U; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `${Math.round(R * 0.6)}px ${FONT_D}`; g.fillStyle = '#d32a3b'; g.fillText('2027', sg.x, sg.y - R * 0.1);
+      g.font = `${Math.round(R * 0.23)}px ${FONT_D}`; g.fillStyle = '#c2343f'; g.fillText('丁未年', sg.x, sg.y + R * 0.4);
+    }
+    g.restore();
+  }
+  function drawDawnFront(L) {
+    if (L.s < 0.004) return;
+    const sg = sunGeom(L.p);
+    g.save(); g.globalCompositeOperation = 'screen';
+    const wg = g.createRadialGradient(sg.x, sg.y, 0, sg.x, sg.y, Math.max(W, H) * 0.85);
+    wg.addColorStop(0, `rgba(255,196,128,${0.34 * L.s})`); wg.addColorStop(1, 'rgba(255,160,120,0)');
+    g.fillStyle = wg; g.fillRect(0, 0, W, H);
+    g.restore();
+  }
+  // 축복 중에는 해와 축복 글자를 가리는 소원만 잠시 투명하게 (소원은 계속 떠다녀요)
+  function blessDim(t) {
+    if (!party) return null;
     const k = t - party.t0;
-    if (k > 10) { party = null; return; }
-    if (k < 8 && t > party.next) { party.next = t + rand(0.25, 0.6); firework(rand(W * 0.1, W * 0.9), rand(H * 0.1, H * 0.45)); }
-    // 정미가 구름 타고 하늘을 가로질러요
-    const fk = clamp(k / 7, 0, 1), x = lerp(-200 * U, W + 200 * U, fk), y = H * 0.3 + Math.sin(fk * Math.PI * 3) * 50 * U;
-    const px = Math.round(170 * U / 2) * 2;
-    const cl = cloudSpr(px * 1.3); g.drawImage(cl, x - cl.width / 2, y - cl.height * 0.4);
-    const spr = charSprite('jeongmi', px, false); g.drawImage(spr, x - spr.cx, y - spr.foot + px * 0.05);
-    for (let i = 0; i < 3; i++) parts.push({ k: 'spark', x: x - px * 0.5 + rand(-10, 10) * U, y: y + rand(-20, 20) * U, vx: rand(-80, -30) * U, vy: rand(-10, 10) * U, life: 0, max: rand(0.6, 1.2), r: rand(2, 4) * U, col: pick(['#ff4d5e', '#ffd34d', '#8fd0ff', '#ffffff']) });
+    const ta = clamp((k - 5.2) / 1, 0, 1) * (1 - clamp((k - 19.2) / 1.4, 0, 1));
+    const sa = clamp((k - 1) / 1.5, 0, 1) * (1 - clamp((k - 19.2) / 1.4, 0, 1));
+    if (ta <= 0 && sa <= 0) return null;
+    const r = $('#party .party-in').getBoundingClientRect(), sg = sunGeom(LV.p);
+    return { ta, sa, r: { x0: r.left + 20, y0: r.top + 10, x1: r.right - 20, y1: r.bottom - 6 }, sx: sg.x, sy: sg.y, sr: sg.R * 1.25 };
+  }
+  function dimOf(f) {
+    const b = unitBox(f), D = DIM; let m = 1;
+    if (D.ta > 0 && b.x1 > D.r.x0 && b.x0 < D.r.x1 && b.y1 > D.r.y0 && b.y0 < D.r.y1) m = Math.min(m, lerp(1, 0.22, D.ta));
+    if (D.sa > 0) { const nx = clamp(D.sx, b.x0, b.x1), ny = clamp(D.sy, b.y0, b.y1); if (Math.hypot(nx - D.sx, ny - D.sy) < D.sr) m = Math.min(m, lerp(1, 0.3, D.sa)); }
+    return m;
+  }
+  function startFulfil(t) {
+    const batch = [];
+    for (const p of Object.values(players)) if (p.rel && !p.hid && !p.ful) batch.push(p);
+    party.batch = batch.map(p => p.pid);
+    for (const p of batch) {
+      const v = V.get(p.pid);
+      if (v && v.f && !v.f.dying) v.f.asc = { t0: t + rand(0, 3.4), dur: rand(1.6, 2.1), sw: rand(-70, 70), round: S.round, go: false };
+      else p.ful = S.round;
+    }
+  }
+  function finishRound() {
+    const ids = party.batch || [], r = S.round;
+    for (const pid of ids) { const p = players[pid]; if (p && !p.ful) p.ful = r; const v = V.get(pid); if (v && v.f && v.f.asc) V.delete(pid); }
+    reflow();
+    S.round = r + 1; saveCfg(); dirty = true;
+    logEvent(`✨ 소원 ${ids.length}개가 모두 이루어졌어요!`);
+    toast({ note: `소원 ${ids.length}개가 모두 이루어졌어요! ✨`, small: `이제 새 소원을 다시 모아요 · 0 / ${S.goal}` });
+    Net.send(ALL, { t: 'fulfil', pids: ids.slice(0, 400), r });
+    pushCount(); updateHud(); renderList();
+  }
+  const HUDS = ['#title', '#qrbox', '#songbox'];
+  function hudFade(o) { for (const q of HUDS) { const e = $(q); if (!e) continue; if (o >= 0.999) e.style.removeProperty('--bf'); else e.style.setProperty('--bf', o.toFixed(3)); } }
+  function lineOn(el, k, t0, t1) {
+    const i = clamp((k - t0) / 0.7, 0, 1), o = 1 - clamp((k - t1) / 1.2, 0, 1), a = Math.min(easeOut(i), o);
+    el.style.opacity = a; el.style.transform = `translateY(${(1 - easeBack(i)) * 30}px) scale(${0.9 + 0.1 * easeBack(i)})`;
+  }
+  function drawBless(t, dt) {
+    const el = $('#party');
+    if (!party) { if (el.dataset.on) { el.dataset.on = ''; el.style.opacity = 0; hudFade(1); } return; }
+    const k = t - party.t0, G = Scene.G, sg = sunGeom(LV.p), ev = party.ev;
+    if (k > BLESS_LEN) { party = null; lastSpot = now(); updateHud(); drawBless(t, dt); return; }
+    el.dataset.on = '1'; el.style.opacity = 1;
+    // 소리
+    if (!ev.dawn && k > 0.3) { ev.dawn = 1; Snd.dawn(); }
+    if (!ev.crest && k > 2 && sg.y - sg.R < G.tTop) { ev.crest = 1; flash = 0.5; burst(sg.x, G.tTop, 46, GOLD, 280); }
+    if (!ev.fan && k > 6.2) { ev.fan = 1; Snd.fanfare(); }
+    // 큰 화면 글자: 잠시 제목·QR·노래 상자를 흐리게
+    hudFade(1 - 0.93 * clamp((k - 4.6) / 1, 0, 1) * (1 - clamp((k - 19.6) / 1.4, 0, 1)));
+    lineOn($('#party .pl0'), k, 5.4, 19.2);
+    lineOn($('#party .pl1'), k, 6.1, 19.3);
+    lineOn($('#party .pl2'), k, 7.1, 19.4);
+    lineOn($('#party .pl3'), k, 8.6, 19.5);
+    // 햇빛이 퍼지며 소원 하나하나를 축복
+    if (k > 7.4 && k < 15.5) {
+      const wr = (k - 7.4) * Math.hypot(W, H) * 0.16;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 0.5 * (1 - clamp((k - 7.4) / 8, 0, 1));
+      g.lineWidth = 26 * U; g.strokeStyle = 'rgba(255,214,110,.55)'; g.beginPath(); g.arc(sg.x, sg.y, wr, 0, TAU); g.stroke();
+      g.lineWidth = 6 * U; g.strokeStyle = 'rgba(255,250,220,.9)'; g.beginPath(); g.arc(sg.x, sg.y, wr, 0, TAU); g.stroke();
+      g.restore();
+      for (const [pid, v] of V) {
+        const f = v.f; if (!f || f.rise || f.dying || party.hit.has(pid)) continue;
+        if (Math.hypot(f.x - sg.x, f.y - sg.y) > wr) continue;
+        party.hit.add(pid); f.blessT = t;
+        if (f.x > -UNIT && f.x < W + 60 * U) {
+          burst(f.x + f.sz * 0.9, f.y - f.sz * 0.6, 18, GOLD, 210);
+          if (t - party.bellT > 0.11) { party.bellT = t; Snd.tap(party.bellN++); }
+        }
+      }
+    }
+    // 소원 성취: 하늘의 소원들이 하나씩 해님에게 날아가 이루어져요
+    if (!ev.ful && k > 17.6) { ev.ful = 1; startFulfil(t); }
+    if (!ev.round && k > 23.8) { ev.round = 1; finishRound(); }
+    // 금빛 축복 가루
+    if (k > 5.5 && k < 20) {
+      party.dust += dt * (LITE ? 18 : 34);
+      while (party.dust >= 1) { party.dust--; parts.push({ k: 'gold', x: rand(0, W), y: rand(-20 * U, H * 0.22), vx: rand(-14, 14) * U, vy: rand(28, 64) * U, life: 0, max: rand(3.2, 5.2), r: rand(1.5, 3.6) * U, col: pick(GOLD), ph: rand(0, TAU) }); }
+    }
+    // 아침 불꽃
+    if (k > 9 && k < 16.6 && t > party.next) {
+      party.next = t + rand(0.55, 0.95);
+      const left = Math.random() < 0.5;
+      firework(left ? rand(W * 0.07, W * 0.3) : rand(W * 0.7, W * 0.93), rand(H * 0.1, H * 0.42), pick([['#ffd34d', '#fff', '#ff8a4d'], ['#ff5c7a', '#ffd34d', '#fff'], ['#ffe9a8', '#ffffff', '#ffc21f']]));
+    }
+    // 붉은 양 정미가 구름 타고 하늘을 가로질러요
+    if (k > 10 && k < 17.6) {
+      const fk = (k - 10) / 7.6, x = lerp(-200 * U, W + 200 * U, fk), y = H * 0.5 + Math.sin(fk * Math.PI * 3) * 34 * U;
+      const px = Math.round(170 * U / 2) * 2;
+      const cl = cloudSpr(px * 1.3); g.drawImage(cl, x - cl.width / 2, y - cl.height * 0.4);
+      const spr = charSprite('jeongmi', px, false); g.drawImage(spr, x - spr.cx, y - spr.foot + px * 0.05);
+      for (let i = 0; i < 3; i++) parts.push({ k: 'spark', x: x - px * 0.5 + rand(-10, 10) * U, y: y + rand(-20, 20) * U, vx: rand(-80, -30) * U, vy: rand(-10, 10) * U, life: 0, max: rand(0.6, 1.2), r: rand(2, 4) * U, col: pick(['#ff4d5e', '#ffd34d', '#ffffff', '#ffb84d']) });
+    }
   }
 
   /* ---------- 시작 ---------- */
@@ -4501,6 +4758,7 @@ function startHost() {
     $('#start').classList.add('gone'); setTimeout(() => $('#start').hidden = true, 700);
     if (!document.fullscreenElement && $('#start-fs').checked) { try { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
     lastSpot = now(); setTimeout(measureAvoid, 900);
+    if (relCount() >= S.goal && !party && !blessPending) { blessPending = true; setTimeout(celebrate, 3000); }
     songIdle = now(); placeSong(); songOpen(true);
   };
   $('#start-preview').onclick = () => window.open(joinURL, '_blank');
@@ -4513,7 +4771,15 @@ function startHost() {
   Net.sub(UP, onUp, () => { Net.send(ALL, { t: 'hostup' }); });
   if (!LOCAL && !window.supabase) { const el = $('#net'); el.dataset.s = 'fail'; el.querySelector('span').textContent = '실시간 모듈 로드 실패'; }
   requestAnimationFrame(frame);
-  window.__host = { players, V, S, addDemo, celebrate, release, showSpot, relCount, song: () => ({ i: songI, t: SONGS[songI] && SONGS[songI].t, paused: au.paused, src: au.getAttribute('src') || '', vol: au.volume, fallback: songFallback, bgm: S.bgm, tap: needTapOn, bag: bag.slice() }) };
+  function seed(n) {
+    for (let i = 0; i < n; i++) {
+      const pid = 'seed' + uid(8), [cat, wish] = pick(DEMO_W);
+      const p = { pid, nick: pick(DEMO_N), ch: pick(CHARS).id, wish, cat, stage: 4, pct: 0, rel: true, hid: false, t0: Date.now(), tr: Date.now(), demo: true };
+      players[p.pid] = p; makeFloater(p, false);
+    }
+    updateHud();
+  }
+  window.__host = { players, V, S, addDemo, seed, celebrate, release, showSpot, relCount, lv: () => LV, party: () => party, glow: () => glowOn, song: () => ({ i: songI, t: SONGS[songI] && SONGS[songI].t, paused: au.paused, src: au.getAttribute('src') || '', vol: au.volume, fallback: songFallback, bgm: S.bgm, tap: needTapOn, bag: bag.slice() }) };
 }
 
 /* ============ 학생 폰 ============ */
@@ -4568,6 +4834,7 @@ function startPhone() {
     if (m.k === 'join') me.ackJoin = true;
     if (m.k === 'rel') { me.ackJoin = true; me.ackRel = true; }
     if (m.n != null) setCount(m.n);
+    if (m.ful) markFul();
     save(); netUI();
   }
   function onAll(m) {
@@ -4578,7 +4845,8 @@ function startPhone() {
       if (me.stage >= 0 && !me.ackJoin) reliable('join');
       if (me.rel && !me.ackRel) reliable('rel');
     } else if (m.t === 'count') setCount(m.n);
-    else if (m.t === 'celebrate') { setCount(m.n); celebrate(); }
+    else if (m.t === 'celebrate') { setCount(m.n); celebrate(m.i); }
+    else if (m.t === 'fulfil') { if (Array.isArray(m.pids) && m.pids.includes(me.pid)) markFul(); }
   }
   function onReady() {
     if (me.stage >= 0) {
@@ -4829,8 +5097,18 @@ function startPhone() {
     $('#done-char').src = charURL(me.ch, 200); $('#done-lamp').src = lanternURL(110);
     $('#done-nick').textContent = me.nick; $('#done-cat').textContent = `${cat.e} ${cat.n} 소원`; $('#done-wish').textContent = me.wish;
     if (fresh) { celebrateMini(); }
+    fulUI();
     netUI();
   }
+  // 축복의 해돋이로 소원이 이루어지면: 새 소원을 다시 빌 수 있어요
+  function markFul() { if (!me.rel || me.ful) return; me.ful = 1; save(); fulUI(); }
+  function fulUI() {
+    const f = !!me.ful;
+    $('#done-h').textContent = f ? '소원이 이루어졌어요! ✨' : '소원이 하늘에 닿았어요!';
+    $('#done-sub').innerHTML = f ? '축복의 해돋이로 내 소원이 이루어졌어요.<br>새 소원도 빌어 볼까요?' : '큰 화면에서 청사초롱을 든 내 캐릭터를 찾아보세요&nbsp;👀';
+    $('#btn-again').hidden = !f;
+  }
+  $('#btn-again').onclick = () => { Store.set(KEY, { pid: uid(10), nick: me.nick, ch: me.ch }); location.reload(); };
   let heartT = 0;
   $('#btn-heart').onclick = e => {
     const t = Date.now(); if (t - heartT < 400) return; heartT = t;
@@ -4875,7 +5153,9 @@ function startPhone() {
       s.style.animationDelay = rand(0, 0.6) + 's'; s.style.setProperty('--x', rand(-60, 60) + 'px'); box.appendChild(s); setTimeout(() => s.remove(), 3200);
     }
   }
-  function celebrate() {
+  function celebrate(i) {
+    const B = BLESSINGS[i | 0] && i != null ? BLESSINGS[i | 0] : null;
+    if (B) $('#pp-b').innerHTML = esc(B[0]) + '<br>' + esc(B[1]) + ' ✨';
     const el = $('#p-party'); el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     Snd.fanfare(); buzz([60, 60, 60, 60, 200]);
     for (let i = 0; i < 40; i++) {
