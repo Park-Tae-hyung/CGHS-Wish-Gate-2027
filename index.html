@@ -302,6 +302,36 @@ textarea.inp{resize:none;line-height:1.45}
 
 .song-card,.song-pill{background:linear-gradient(160deg,#0e1a50,#12205c)!important}
 
+/* 새해 노래 플레이어 (자동·무작위 연속 재생) */
+.song-tabs button[data-x="play"]{min-width:40px;font-size:15px;background:#ffd56a;color:#3a2a00;border-color:#ffd56a;font-weight:bold}
+.song-main{display:flex;align-items:center;gap:12px;padding:2px 2px 0}
+.song-disc{position:relative;flex:none;width:clamp(50px,3.8vw,68px);height:clamp(50px,3.8vw,68px);border-radius:50%;display:grid;place-items:center}
+.song-disc::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 34%,#c8202f 35% 40%,transparent 41%),repeating-radial-gradient(circle,#1b1b2e 0 2px,#2a2a44 3px 4px);box-shadow:0 0 0 3px rgba(255,214,90,.45),0 6px 16px rgba(0,0,0,.35)}
+.song-disc::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 40deg,rgba(255,255,255,.18) 50deg,transparent 70deg 220deg,rgba(255,255,255,.12) 230deg,transparent 250deg)}
+#songbox.playing .song-disc::after{animation:discspin 2.4s linear infinite}
+#song-sheep{position:relative;width:62%;height:62%;object-fit:contain;z-index:1}
+#songbox.playing #song-sheep{animation:sheepbob 1.1s ease-in-out infinite}
+@keyframes sheepbob{50%{transform:translateY(-3px) rotate(-6deg)}}
+@keyframes discspin{to{transform:rotate(360deg)}}
+.song-sub .eq{height:11px;vertical-align:-1px}.song-sub .eq i{width:2.5px}
+.song-tabs button[data-x="play"]{font-family:inherit}
+.song-meta{flex:1;min-width:0}
+.song-sub{font-size:12.5px;color:#a9bde6;margin-bottom:6px}
+.song-bar{height:7px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+.song-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6b6b,#ffd56a);border-radius:9px;transition:width .3s linear}
+.song-time{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#c9d6f5;margin-top:5px;font-variant-numeric:tabular-nums}
+.song-volw{display:flex;align-items:center;gap:4px;font-size:13px}
+.song-volw input{width:clamp(70px,6vw,120px);accent-color:#ffd56a}
+#songbox .eq i{animation-play-state:paused}
+#songbox.playing .eq i{animation-play-state:running}
+#songbox.fallback .song-main{display:none}
+#songbox:not(.fallback) #song-frame{display:none}
+#songbox.tapme .song-card{border-color:#ffd56a;box-shadow:0 0 0 4px rgba(255,214,90,.5),0 10px 40px rgba(0,0,20,.4);animation:qpulse 1.4s ease-in-out infinite}
+#songbox.tapme .song-tip{color:#ffd56a;font-weight:bold;font-size:14px}
+#song-pill-t{max-width:16vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgm-opt{display:flex;justify-content:center;margin-top:8px;color:#ffe9b8}
+.bgm-opt input{width:20px;height:20px;accent-color:#ffd56a}
+
 </style>
 </head>
 <body>
@@ -332,12 +362,21 @@ textarea.inp{resize:none;line-height:1.45}
   </div>
   <div id="songbox" class="open">
     <div class="song-card">
-      <div class="song-head"><b>🎵 <span id="song-title">새해 노래</span></b><span class="song-tabs"><button type="button" data-x="next" title="다른 노래를 무작위로">🔀 다른 곡</button><button type="button" data-x="list" title="Suno 재생목록 창에서 무작위 연속 재생">📻 연속 재생</button><button type="button" class="song-fold" title="접기">▾</button></span></div>
-      <iframe id="song-frame" title="소원의 문 · 2027 정미년 새해 노래 (Suno)" allow="autoplay; encrypted-media"></iframe>
-      <div class="song-tip" id="song-tip">▶을 누르면 재생 · 곡이 끝나면 다음 노래가 무작위로 준비돼요</div>
+      <div class="song-head"><b>🎵 <span id="song-title">새해 노래</span></b><span class="song-tabs"><button type="button" data-x="play" id="song-play" title="재생">▶ 재생</button><button type="button" data-x="next" title="다른 노래를 무작위로">⏭ 다른 곡</button><button type="button" class="song-fold" title="접기">▾</button></span></div>
+      <div class="song-main">
+        <div class="song-disc"><img id="song-sheep" alt=""></div>
+        <div class="song-meta">
+          <div class="song-sub"><span class="eq"><i></i><i></i><i></i></span> <span id="song-sub">2027 정미년 새해 노래</span></div>
+          <div class="song-bar"><i id="song-prog"></i></div>
+          <div class="song-time"><span id="song-cur">0:00</span><label class="song-volw" title="소리 크기">🔈<input type="range" id="song-vol" min="0" max="100" step="5"></label><span id="song-dur">0:00</span></div>
+        </div>
+      </div>
+      <iframe id="song-frame" hidden title="소원의 문 · 2027 정미년 새해 노래 (Suno)" allow="autoplay; encrypted-media"></iframe>
+      <div class="song-tip" id="song-tip">🎵 노래 준비 중…</div>
     </div>
-    <button type="button" class="song-pill">🎵 <span class="eq"><i></i><i></i><i></i></span> 새해 노래</button>
+    <button type="button" class="song-pill">🎵 <span class="eq"><i></i><i></i><i></i></span> <span id="song-pill-t">새해 노래</span></button>
   </div>
+  <audio id="bgm" preload="auto"></audio>
   <div id="toast"></div>
   <div id="spot">
     <div class="spot-card">
@@ -354,7 +393,8 @@ textarea.inp{resize:none;line-height:1.45}
     <button data-a="auto">✨ 소원 소개: 켬</button>
     <button data-a="sound">🔊 소리</button>
     <button data-a="song">🎵 새해 노래</button>
-    <button data-a="playlist">📻 노래 연속 재생 창</button>
+    <button data-a="bgm">🎶 새해 노래: 켬</button>
+    <button data-a="nextsong">⏭ 다른 노래</button>
     <button data-a="music">🎼 오르골: 끔</button>
     <button data-a="goal" id="t-goalbtn">🎯 목표 30</button>
     <button data-a="list">📋 소원 목록</button>
@@ -388,11 +428,10 @@ textarea.inp{resize:none;line-height:1.45}
       <label class="start-opt"><input type="checkbox" id="start-fs" checked> 전체화면으로 시작</label>
       <button id="start-preview" class="btn ghost">📱 학생 화면 미리보기 (새 탭)</button>
       <div class="start-song">
-        <b>🎵 Suno로 만든 2027 새해 노래 4곡(8개 버전)</b> 「소원의 문」 「달려라, 붉은 양」 「괜찮아, 봄이 올 거야」 「꿈을 그리는 우리」
-        <button id="start-bgm" class="btn ghost" type="button">📻 새해 노래 무작위 연속 재생 (Suno 창 열기)</button>
-        <small>Suno 창에서 🔀 셔플을 한 번 누르면 노래가 무작위로 끝없이 이어져요(이 PC가 Suno에 로그인되어 있어야 끝까지 재생돼요). 창은 뒤로 내려 두면 돼요. 또는 시작한 뒤 왼쪽 플레이어에서 ▶을 눌러도 돼요.</small>
+        <b>🎵 Suno로 만든 2027 정미년 새해 노래 5곡</b><br>「소원의 문을 열어」 「힘껏 뛰어, 2027」 「너의 별이 될게」 「새해 첫 페이지」 「등불 띄워라」
+        <label class="start-opt bgm-opt"><input type="checkbox" id="start-bgm" checked> 시작하면 새해 노래 자동 재생 · 무작위로 끝없이 이어져요</label>
       </div>
-      <small class="start-keys">단축키 · F 전체화면 · Q QR 크기 · S 다음 소원 소개 · C 축하 · M 오르골 · 마우스를 움직이면 관리 메뉴가 보여요</small>
+      <small class="start-keys">단축키 · F 전체화면 · Q QR 크기 · S 다음 소원 소개 · C 축하 · N 다른 노래 · B 노래 켜기/끄기 · M 오르골 · 마우스를 움직이면 관리 메뉴가 보여요</small>
     </div>
   </div>
 </div>
@@ -3775,7 +3814,8 @@ function startHost() {
   const S = {
     room: (cfg.room && /^[A-Z0-9]{4,6}$/.test(cfg.room)) ? cfg.room : newRoomCode(),
     goal: clamp(cfg.goal | 0 || 30, 1, 999), auto: cfg.auto !== false, sound: cfg.sound !== false,
-    music: !!cfg.music, qr: cfg.qr || 'big', celebrated: cfg.celebrated | 0
+    music: !!cfg.music, qr: cfg.qr || 'big', celebrated: cfg.celebrated | 0,
+    bgm: cfg.bgm !== false, vol: typeof cfg.vol === 'number' ? clamp(cfg.vol, 0, 1) : 0.8
   };
   const saveCfg = () => Store.set('cgw_host', S);
   saveCfg();
@@ -3961,7 +4001,7 @@ function startHost() {
   }
   function celebrate() {
     party = { t0: now(), next: 0 };
-    Snd.fanfare();
+    Snd.fanfare(); duck(7);
     const el = $('#party'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     setTimeout(() => el.classList.remove('show'), 7500);
     Net.send(ALL, { t: 'celebrate', n: relCount() });
@@ -4033,19 +4073,18 @@ function startHost() {
     el.querySelector('span').textContent = st === 'ok' ? (LOCAL ? '테스트 모드 연결' : '실시간 연결됨') : st === 'fail' ? '연결 실패 · 인터넷 확인' : '연결 중…';
   });
 
-  /* ---------- 새해 노래 (Suno로 만든 8개 버전) : 무작위 선곡 + 연속 재생 창 ---------- */
+  /* ---------- 새해 노래 (Suno로 만든 5곡) : 자동 재생 + 무작위 연속 재생 ---------- */
+  const MUSIC_BASE = QS.get('music') || (/\.github\.io$/.test(location.hostname) ? 'music/' : 'https://park-tae-hyung.github.io/CGHS-Wish-Gate-2027/music/');
   const SONGS = [
-    { id: '8866eab1-6096-465a-9dbd-86c402ba90b2', t: '소원의 문', d: 190 },
-    { id: 'a9b68991-7904-433f-9b1f-be57fce943c0', t: '소원의 문 (ver.2)', d: 193 },
-    { id: '0ab57665-5c2b-4f43-8b79-49f5a6a4781a', t: '달려라, 붉은 양', d: 180 },
-    { id: '44b87b30-da27-4d48-b034-e5043c646aa3', t: '달려라, 붉은 양 (ver.2)', d: 159 },
-    { id: 'dad7285d-5b6e-4d5b-8b0d-8dafcffd5340', t: '괜찮아, 봄이 올 거야', d: 182 },
-    { id: 'd4e93b77-e521-4b46-822d-4dfe12c65978', t: '괜찮아, 봄이 올 거야 (ver.2)', d: 175 },
-    { id: 'b373b28f-af53-4e1e-a0a7-7243e0ac35ec', t: '꿈을 그리는 우리', d: 177 },
-    { id: '797885bc-801e-46cf-ba82-d52c6dcc404c', t: '꿈을 그리는 우리 (ver.2)', d: 177 }
+    { f: '01-wish-gate.mp3', id: '6b0df8e4-917e-4aab-a330-c14510860138', t: '소원의 문을 열어', d: 194 },
+    { f: '02-jump-2027.mp3', id: 'e83f3df7-8c85-414a-b977-90104cbffd5b', t: '힘껏 뛰어, 2027', d: 171 },
+    { f: '03-your-star.mp3', id: '1d779429-fc99-43dd-9a27-715b9a993166', t: '너의 별이 될게', d: 226 },
+    { f: '04-first-page.mp3', id: '41879c65-7b73-4e72-aaf3-3288fbd82601', t: '새해 첫 페이지', d: 207 },
+    { f: '05-lantern.mp3', id: '481826e4-d2f8-4397-98e9-9b1e0aa1b24e', t: '등불 띄워라', d: 198 }
   ];
-  const PLAYLIST = 'https://suno.com/playlist/6e2aba9f-d304-49cb-9a65-7490e0fd6bfa';
-  let bag = [], songI = -1, songPinned = false, songTimer = null, songIdle = 0;
+  const au = $('#bgm');
+  let bag = [], songI = -1, songPinned = false, songIdle = 0, songFails = 0, songFallback = false, songTimer = null, needTapOn = false, duckT = null;
+  au.volume = S.vol;
   function nextIndex() {
     if (!bag.length) {
       bag = SONGS.map((_, i) => i);
@@ -4054,31 +4093,100 @@ function startHost() {
     }
     return bag.pop();
   }
+  const mmss = x => { x = Math.max(0, x | 0); return (x / 60 | 0) + ':' + String(x % 60).padStart(2, '0'); };
   function songTip(t) { $('#song-tip').textContent = t; }
-  function loadSong(i, queued) {
-    songI = i; const s = SONGS[i];
-    $('#song-frame').src = 'https://suno.com/embed/' + s.id;
-    $('#song-title').textContent = s.t;
-    $('#songbox').classList.toggle('queued', !!queued);
-    songTip(queued ? '🎵 다음 노래가 준비됐어요! ▶을 눌러 주세요' : '▶을 누르면 재생 · 곡이 끝나면 다음 노래가 무작위로 준비돼요');
-    clearTimeout(songTimer); songTimer = null;
+  function songUI() {
+    const s = SONGS[songI] || SONGS[0], on = !au.paused && !songFallback;
+    $('#song-title').textContent = s.t; $('#song-pill-t').textContent = s.t;
+    $('#song-sub').textContent = `2027 정미년 새해 노래 · ${songI + 1} / ${SONGS.length}`;
+    $('#song-play').textContent = on ? 'Ⅱ 멈춤' : '▶ 재생';
+    $('#song-play').title = on ? '잠깐 멈추기' : '재생';
+    $('#songbox').classList.toggle('playing', on);
+    $('#songbox').classList.toggle('fallback', songFallback);
+    $('[data-a="bgm"]').textContent = '🎶 새해 노래: ' + (S.bgm ? '켬' : '끔');
+    if (!songFallback && !needTapOn) songTip(!S.bgm ? '새해 노래가 꺼져 있어요 · ▶을 누르면 다시 나와요' : on ? '🎶 한 곡이 끝나면 다음 노래가 무작위로 이어져요' : '🎵 노래 준비 중…');
   }
-  function nextSong(queued) { loadSong(nextIndex(), queued); if (queued) { songOpen(true); songIdle = now(); } }
-  // 플레이어의 ▶을 누르면 포커스가 플레이어(iframe)로 넘어가요 → 재생 시작으로 보고 곡 길이만큼 기다렸다가 다음 곡을 준비
+  function songMeta() {
+    if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: SONGS[songI].t, artist: '천안여고 소원의 문 2027', album: '2027 정미년 새해 노래' }); } catch (e) { }
+  }
+  function loadSong(i, play) {
+    songI = i; const s = SONGS[i];
+    if (songFallback) {
+      $('#song-frame').src = 'https://suno.com/embed/' + s.id;
+      $('#songbox').classList.toggle('queued', !!play);
+      songTip(play ? '🎵 다음 노래가 준비됐어요! ▶을 눌러 주세요' : '▶을 누르면 재생 · 곡이 끝나면 다음 노래가 준비돼요');
+      clearTimeout(songTimer); songTimer = null;
+    } else {
+      au.src = MUSIC_BASE + s.f; au.load();
+      $('#song-prog').style.width = '0%'; $('#song-cur').textContent = '0:00'; $('#song-dur').textContent = mmss(s.d);
+      if (play) playSong();
+    }
+    songMeta(); songUI();
+  }
+  function nextSong(play) { loadSong(nextIndex(), play); }
+  function needTap() {
+    if (needTapOn) return; needTapOn = true;
+    $('#songbox').classList.add('tapme'); songOpen(true); songIdle = now();
+    songTip('🔊 화면을 한 번 누르면 새해 노래가 나와요');
+    const go = () => { removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); needTapOn = false; $('#songbox').classList.remove('tapme'); if (S.bgm) playSong(); else songUI(); };
+    addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+  }
+  function playSong() {
+    if (songFallback) return;
+    if (!au.src) { nextSong(true); return; }
+    const p = au.play();
+    if (p && p.catch) p.catch(err => { if (err && err.name === 'NotAllowedError') needTap(); });
+  }
+  function setBgm(on) {
+    S.bgm = on; saveCfg();
+    if (on) { if (S.music) { S.music = false; Snd.music(false); syncTools(); saveCfg(); } playSong(); }
+    else { au.pause(); if (songFallback) { $('#song-frame').src = 'about:blank'; } }
+    songUI();
+  }
+  function duck(sec) {
+    if (songFallback) return;
+    clearTimeout(duckT); au.volume = S.vol * 0.3;
+    duckT = setTimeout(() => { au.volume = S.vol; }, sec * 1000);
+  }
+  function enterFallback() {
+    songFallback = true; au.removeAttribute('src'); try { au.load(); } catch (e) { }
+    $('#song-frame').hidden = false;
+    loadSong(songI < 0 ? nextIndex() : songI, false);
+    songTip('노래 파일을 불러오지 못해 Suno 플레이어로 바꿨어요 · ▶을 눌러 주세요');
+  }
+  au.addEventListener('playing', () => { songFails = 0; songIdle = now(); songUI(); });
+  au.addEventListener('pause', songUI);
+  au.addEventListener('ended', () => nextSong(S.bgm));
+  au.addEventListener('error', () => {
+    if (songFallback || !au.getAttribute('src')) return;
+    songFails++;
+    if (songFails >= SONGS.length) { enterFallback(); return; }
+    setTimeout(() => nextSong(S.bgm), 400);
+  });
+  au.addEventListener('loadedmetadata', () => { if (isFinite(au.duration)) $('#song-dur').textContent = mmss(au.duration); });
+  au.addEventListener('timeupdate', () => {
+    const d = isFinite(au.duration) && au.duration > 0 ? au.duration : SONGS[songI].d;
+    $('#song-prog').style.width = clamp(au.currentTime / d * 100, 0, 100) + '%';
+    $('#song-cur').textContent = mmss(au.currentTime);
+  });
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', () => setBgm(true));
+      navigator.mediaSession.setActionHandler('pause', () => setBgm(false));
+      navigator.mediaSession.setActionHandler('nexttrack', () => nextSong(S.bgm));
+    } catch (e) { }
+  }
+  // (예비) Suno 플레이어 방식일 때: ▶을 누르면 포커스가 플레이어로 넘어가요 → 곡 길이만큼 기다렸다가 다음 곡 준비
   addEventListener('blur', () => setTimeout(() => {
-    if (document.activeElement !== $('#song-frame')) return;
+    if (!songFallback || document.activeElement !== $('#song-frame')) return;
     $('#songbox').classList.remove('queued');
     songTip('🎶 재생 중 · 곡이 끝나면 다음 노래가 무작위로 준비돼요');
     clearTimeout(songTimer);
-    songTimer = setTimeout(() => nextSong(true), (FAST ? 4 : SONGS[songI].d + 4) * 1000);
+    songTimer = setTimeout(() => { nextSong(true); songOpen(true); songIdle = now(); }, (FAST ? 4 : SONGS[songI].d + 4) * 1000);
     songIdle = now();
     setTimeout(() => { try { $('#song-frame').blur(); window.focus(); } catch (e) { } }, 500);
   }, 0));
-  function openPlaylist() {
-    let w = null;
-    try { w = window.open(PLAYLIST, 'cgw_bgm', 'width=560,height=780,left=40,top=40'); if (w) w.focus(); } catch (e) { }
-    songTip(w ? '📻 Suno 창에서 🔀(셔플)을 누르면 8곡이 무작위로 계속 나와요' : '팝업이 막혔어요 · 브라우저 주소창의 팝업 허용을 눌러 주세요');
-  }
   function songOpen(open) { $('#songbox').classList.toggle('open', open); $('#songbox').classList.toggle('closed', !open); setTimeout(measureAvoid, 500); }
   function placeSong() {
     const r = $('#title').getBoundingClientRect();
@@ -4086,12 +4194,15 @@ function startHost() {
   }
   $('#songbox').addEventListener('click', e => {
     const x = e.target.closest('[data-x]');
-    if (x && x.dataset.x === 'next') { nextSong(false); songPinned = true; return; }
-    if (x && x.dataset.x === 'list') { openPlaylist(); songPinned = true; return; }
+    if (x && x.dataset.x === 'next') { if (!S.bgm) { S.bgm = true; saveCfg(); } nextSong(true); songPinned = true; return; }
+    if (x && x.dataset.x === 'play') { setBgm(songFallback ? !S.bgm : au.paused); songPinned = true; return; }
     if (e.target.closest('.song-fold')) { songPinned = false; songOpen(false); return; }
     if (e.target.closest('.song-pill')) { songPinned = true; songOpen(true); }
   });
-  setInterval(() => { placeSong(); if ($('#start').hidden && !songPinned && $('#songbox').classList.contains('open') && now() - lastInput > 20 && now() - songIdle > 20) songOpen(false); }, 1000);
+  $('#song-vol').value = Math.round(S.vol * 100);
+  $('#song-vol').addEventListener('input', e => { S.vol = clamp(+e.target.value / 100, 0, 1); au.volume = S.vol; saveCfg(); songPinned = true; });
+  $('#song-vol').addEventListener('change', e => setTimeout(() => e.target.blur(), 300));
+  setInterval(() => { placeSong(); if ($('#start').hidden && !songPinned && !needTapOn && $('#songbox').classList.contains('open') && now() - lastInput > 20 && now() - songIdle > 20) songOpen(false); }, 1000);
 
   /* ---------- 관리 기능 ---------- */
   function fullscreen() { try { const r = !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
@@ -4101,9 +4212,10 @@ function startHost() {
       case 'qr': S.qr = S.qr === 'big' ? 'small' : S.qr === 'small' ? 'hide' : 'big'; saveCfg(); renderQR(); break;
       case 'auto': S.auto = !S.auto; saveCfg(); syncTools(); if (!S.auto) hideSpot(); break;
       case 'sound': S.sound = !S.sound; Snd.enabled = S.sound; if (S.sound && S.music) Snd.music(true); saveCfg(); syncTools(); break;
-      case 'music': S.music = !S.music; Snd.unlock(); Snd.music(S.music && S.sound); saveCfg(); syncTools(); break;
+      case 'music': S.music = !S.music; Snd.unlock(); Snd.music(S.music && S.sound); if (S.music && S.bgm) setBgm(false); saveCfg(); syncTools(); break;
+      case 'bgm': setBgm(!S.bgm); break;
+      case 'nextsong': if (!S.bgm) { S.bgm = true; saveCfg(); } nextSong(true); songOpen(true); songIdle = now(); break;
       case 'song': { const open = !$('#songbox').classList.contains('open'); songPinned = open; songOpen(open); break; }
-      case 'playlist': openPlaylist(); break;
       case 'goal': openGoal(); break;
       case 'list': $('#list').hidden = false; renderList(); break;
       case 'party': celebrate(); break;
@@ -4119,14 +4231,15 @@ function startHost() {
     $('[data-a="auto"]').textContent = '✨ 소원 소개: ' + (S.auto ? '켬' : '끔');
     $('[data-a="sound"]').textContent = S.sound ? '🔊 소리' : '🔇 소리';
     $('[data-a="music"]').textContent = (S.music ? '🎼 오르골: 켬' : '🎼 오르골: 끔');
+    $('[data-a="bgm"]').textContent = '🎶 새해 노래: ' + (S.bgm ? '켬' : '끔');
   }
   $('#tools').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(b.dataset.a); });
   $('#qrbox .qr-tab').addEventListener('click', () => act('qr'));
   setInterval(measureAvoid, 2000);
   addEventListener('keydown', e => {
-    if (e.target.closest('input,textarea')) return;
+    if (e.target.closest('input:not([type=range]),textarea')) return;
     const k = e.key.toLowerCase();
-    if (k === 'f') act('fs'); else if (k === 'q') act('qr'); else if (k === 'c') act('party'); else if (k === 'm') act('music');
+    if (k === 'f') act('fs'); else if (k === 'q') act('qr'); else if (k === 'c') act('party'); else if (k === 'm') act('music'); else if (k === 'n') act('nextsong'); else if (k === 'b') act('bgm');
     else if (k === 's' || k === ' ') { e.preventDefault(); nextSpot(); } else if (k === 'escape') { hideSpot(); $('#list').hidden = true; $('#goalbox').hidden = true; }
   });
   const wake = () => { lastInput = now(); document.body.classList.add('mouse'); };
@@ -4378,11 +4491,13 @@ function startHost() {
   /* ---------- 시작 ---------- */
   resize(); renderQR(); syncTools(); rebuildVisuals(); updateHud();
   nextSong(false); placeSong();
-  $('#start-bgm').onclick = () => { openPlaylist(); $('#start-bgm').textContent = '📻 Suno 창이 열렸어요 · 🔀 셔플을 눌러 주세요'; };
+  $('#start-bgm').checked = S.bgm;
   $('#g-sheep').src = charURL('jeongmi', 64);
-  $('#start-mascot').src = charURL('jeongmi', 260);
+  $('#start-mascot').src = charURL('jeongmi', 260); $('#song-sheep').src = charURL('jeongmi', 96);
   $('#start-go').onclick = () => {
-    Snd.unlock(); if (S.music && S.sound) Snd.music(true);
+    Snd.unlock(); S.bgm = $('#start-bgm').checked; saveCfg();
+    if (S.bgm) { if (S.music) { S.music = false; syncTools(); saveCfg(); } playSong(); } else if (S.music && S.sound) Snd.music(true);
+    songUI();
     $('#start').classList.add('gone'); setTimeout(() => $('#start').hidden = true, 700);
     if (!document.fullscreenElement && $('#start-fs').checked) { try { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
     lastSpot = now(); setTimeout(measureAvoid, 900);
@@ -4398,7 +4513,7 @@ function startHost() {
   Net.sub(UP, onUp, () => { Net.send(ALL, { t: 'hostup' }); });
   if (!LOCAL && !window.supabase) { const el = $('#net'); el.dataset.s = 'fail'; el.querySelector('span').textContent = '실시간 모듈 로드 실패'; }
   requestAnimationFrame(frame);
-  window.__host = { players, V, S, addDemo, celebrate, release, showSpot, relCount };
+  window.__host = { players, V, S, addDemo, celebrate, release, showSpot, relCount, song: () => ({ i: songI, t: SONGS[songI] && SONGS[songI].t, paused: au.paused, src: au.getAttribute('src') || '', vol: au.volume, fallback: songFallback, bgm: S.bgm, tap: needTapOn, bag: bag.slice() }) };
 }
 
 /* ============ 학생 폰 ============ */
