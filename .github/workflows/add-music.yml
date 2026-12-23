@@ -1,0 +1,43 @@
+name: add-new-year-music
+on:
+  push:
+    paths: ['.github/workflows/add-music.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  add-music:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply site update
+        run: |
+          if [ -f site-update.patch.b64.part1 ]; then
+            cat site-update.patch.b64.part1 site-update.patch.b64.part2 site-update.patch.b64.part3 | tr -d "\r\n " | base64 -d | gunzip > /tmp/site.patch
+            git apply --whitespace=nowarn /tmp/site.patch
+            rm site-update.patch.b64.part1 site-update.patch.b64.part2 site-update.patch.b64.part3
+          fi
+      - name: Download new year songs
+        run: |
+          mkdir -p music
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            curl -fsSL --retry 3 -o "music/$name" "$url"
+            size=$(stat -c%s "music/$name"); echo "$name $size"
+            [ "$size" -gt 300000 ] || { echo "too small: $name"; exit 1; }
+          done < music-urls.txt
+          rm music-urls.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/add-music.yml
+          git add -A
+          git commit -m "Add 5 new year songs + auto random playback"
+          git push
+      - name: Rebuild Pages
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
